@@ -25,3 +25,13 @@ dagger.db-wal
 # transcripts carrying unmasked tokens; GitHub push protection blocks the push.
 # Evidence stays machine-local (unblock settle 2026-11-09).
 .gitreins/history/
+
+# Unblock settle 2026-11-28: generated classes re-proved against siblings —
+# root build artifact (bin/, dist/ already ignored), GitReins runtime review
+# state (gitreins rewrites/prunes these on every judge/complete run), and the
+# zero-byte review transcript. QA evidence stays TRACKED (106 already in tree),
+# so .coding-hermes/evidence/ is deliberately NOT ignored here.
+/boardctl
+.gitreins/review-state.json
+.gitreins/review-state.lock
+.gitreins/review-candidate-*.log

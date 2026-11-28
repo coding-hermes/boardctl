@@ -1,0 +1,1915 @@
+initialized board at /tmp/TestCmdPrettyPrintedTasksExit1AndMessage1701823007/001/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestCmdCorruptTasksKeepsPlainError3264750684/001/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+created task NEW-1 (appended to /tmp/TestCmdCreateWorktreeBranchSessions2781056930/001/.coding-hermes/board/tasks.jsonl)
+created task NEW-2 (appended to /tmp/TestCmdCreateWorktreeBranchSessions2781056930/001/.coding-hermes/board/tasks.jsonl)
+created task NEW-1 (appended to /tmp/TestCmdCreateWithoutWorktreeFlagsAddsNoKeys3805807932/001/.coding-hermes/board/tasks.jsonl)
+boardctl: WARN completion debt for "EXIST-1" (): repository unavailable; commit product paths could not be measured; use a real commit, bind an evidence run, or deliberately record this id with --record-debt
+updated task EXIST-1: status, worktree, branch, sessions, detail
+updated task EXIST-1: status
+boardctl: --normalize cannot be combined with --worktree (it already canonicalizes status/guard_result/ci_result)
+boardctl: --normalize cannot be combined with --branch (it already canonicalizes status/guard_result/ci_result)
+boardctl: --normalize cannot be combined with --session (it already canonicalizes status/guard_result/ci_result)
+event id 2 appended to /tmp/TestCmdHeaderlessEventTickUnchanged3272866023/001/.coding-hermes/board/events.jsonl
+{
+  "id": "CHT-001",
+  "title": "Bootstrap",
+  "status": "complete",
+  "priority": "P1",
+  "created_at": "2026-09-17T01:20:00-05:00",
+  "reasoning": "First row.",
+  "updated_at": "2026-09-17T02:49:50-05:00",
+  "completed_at": "2026-09-17T02:49:50-05:00",
+  "attributes": {
+    "tick": "t1"
+  }
+}
+created task CHT-003 (appended to /tmp/TestCmdHeaderlessArchiveWritesStillWork3415796190/001/.coding-hermes/board/tasks.jsonl)
+initialized board at /tmp/TestEventRefusalRequiresType378376349/001/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+event id 1 appended to /tmp/TestEventRefusalRequiresType378376349/001/.coding-hermes/board/events.jsonl
+event id 2 appended to /tmp/TestEventRefusalRequiresType378376349/001/.coding-hermes/board/events.jsonl
+boardctl — manage coding-hermes JSONL foreman boards
+
+usage:
+  boardctl [-C <repo-or-board-dir>] <command> [flags]
+
+commands:
+  init    [-C dir] [--project P] [--namespace NS]   bootstrap a fresh board
+  types   [-C dir] [--json] [--doctor]   show declared ticket types, templates and metadata schema
+  list    [--status S] [--priority P] [--initiative SLUG] [--initiative-ref-repo REPO] [--actionable] [--json] [--all] [--skip-bad-lines]
+  show    <id> [--events]
+  next-id --family CF [--width N] [--json]   (prints the next free id; read-only)
+  next    [-C dir]   (prints the highest-priority dispatchable row; read-only)
+  ready   [-C dir] [--initiative SLUG] [--json] [--blocked] [--skip-bad-lines]
+  direction [-C dir] [--json] [--skip-bad-lines]
+  create  --id ID --title T [--type SLUG] [--meta k=v]... [--priority P] [--complexity N] [--depends-on a,b]
+          [--reasoning R] [--capability-tags a,b] [--initiative-ref REPO:PATH#ANCHOR]... [--status pending] [--force]
+          [--acceptance-criteria TEXT] [--evidence-run-id RUN] [--evidence-fingerprint FP] [--evidence-artifact PATH]... [--worktree PATH] [--branch NAME]
+          [--session ID]... [--pull-request PR]... [--assoc-branch B]... [--assoc-worktree PATH]... [--deferred] [--defer-reason R] [--defer-review-by DATE]   (a re-detected finding is REFUSED with exit 2)
+  update  <id> --status complete [--title T] [--priority P1] [--worker-status S]
+          [--commit-hash SHA] [--record-debt] [--guard PASS|FAIL|SKIP] [--ci GREEN|RED|SKIP]
+          [--repoint-commit SHA]  (re-judge re-point: replace a COMPLETED row's commit_hash;
+          refused on non-complete rows; appends a disclosure note; emits no event)
+          [--summary S] [--note S (appends)] [--blocked-reason R] [--completed-at TS]
+          [--replace] [--worktree PATH] [--branch NAME] [--session ID]...
+          [--acceptance-criteria TEXT]
+          [--pull-request PR]... [--assoc-branch B]... [--assoc-worktree PATH]...
+          (repeatable; each merges one element into its pull_requests/
+          branches/worktrees dimension — existing elements, the other
+          dimensions, and the singular worktree/branch fields survive)
+          [--evidence-run-id RUN] [--evidence-fingerprint FP] [--evidence-artifact PATH]... [--deferred true|false] [--defer-reason R] [--defer-review-by DATE] [--normalize] [--force]
+          [--initiative SLUG | --clear-initiative] [--initiative-ref REPO:PATH#ANCHOR]... [--clear-initiative-refs]
+          (--initiative scopes the row into a programme and prints/rolls up under
+          'initiatives'; --clear-initiative REMOVES the key, leaving no empty
+          string to filter on. Together they are a usage error, not a precedence
+          rule. Comparison on read is case-insensitive; writes store lowercase.)
+          (--status complete REQUIRES --evidence-run-id: a completion without a
+          bound run is REFUSED — TR-251; doctor reports the historic debt as
+          verified_complete_share)
+  event   --type task_created|task_dispatched|task_completed|audit|...
+          [--task-id ID] [--actor foreman] [--detail @file | --detail-text '...']
+          [--tick N] [--no-tick-write]
+  header  [--json] [--set-ticks-total N] [--set-ticks-idle N] [--set-last-commit SHA] [--set-last-tick TIMESTAMP]
+  validate [--skip-bad-lines] [--repair] [--strict-keys] [--fail-on dangling-dep]
+  sweep-status [--apply] [--decide] [--json] [--skip-bad-lines]
+           report (and with --apply fix) off-vocabulary task statuses on ONE
+           board: known read aliases are normalized to their canonical form;
+           unknown statuses (duplicate, parked, ...) are NEVER guessed — they
+           are reported with the explicit decision needed. --decide adds the
+           machine-checkable decisions: off-vocab guard/ci prose maps by rule
+           (first token PASS|OK->PASS, FAIL|ERROR->FAIL, GREEN->GREEN,
+           RED->RED; standalone SKIP or N/A -> SKIP; standalone SUCCESS ->
+           GREEN on ci / PASS on guard; PENDING, ambiguous PASS+FAIL prose
+           and anything unmatched stays explicit), and a status "duplicate"
+           WITH an earlier same-id twin closes as superseded-by-earliest
+           (--apply only; one audit event quotes the preserved text);
+           a "duplicate" with no earlier twin is refused. --decide alone
+           never writes; only --decide --apply does.
+  normalize-statuses [--apply] [--dry-run] [--json] [-C dir]
+           report status aliases and unknown/missing values on ONE resolved board;
+           dry-run is the default and never writes; --apply atomically canonicalizes
+           known aliases only, while unknown/missing statuses remain refused.
+  normalize-board [--apply] [--repair-events] [--json]
+           report (and with --apply fix) drifted row SHAPES on ONE board —
+           the board-wide twin of 'update --normalize': renames known key
+           aliases to their canonical keys, converts string depends_on
+
+           values to arrays where the conversion is unambiguous ("[]" and
+           "" -> [], a JSON array string -> the array, one bare id ->
+           [id]), and canonicalizes alias statuses (open -> pending). Rows
+           needing a human decision are REFUSED and reported: an alias over
+           a key the row already carries, an unconvertible depends_on shape
+           (number/object/malformed), a status that is absent/null/unknown.
+           Rows without created_at are counted and reported — never
+           fabricated. DRY-RUN by default: stages the would-be bytes at
+           <boarddir>/tasks.normalized.jsonl for review; --apply rewrites
+           tasks.jsonl in ONE guarded atomic pass (all repairs or nothing).
+
+  doctor
+  evidence baseline --record   record completion debt and enable FAIL-on-new-debt
+  version [--json]
+  stats   [--json] [--all] [--skip-bad-lines]
+  initiatives [--json] [--status S] [--skip-bad-lines] [--umbrella] [-C dir]
+          per-initiative rollup: total/actionable/deferred + by-status counts.
+          --umbrella (BT-093) aggregates over the umbrella view instead of one
+          board: the repo's own board plus every child board under
+          .coding-hermes/links/, each bucket carrying the per-repo breakdown
+          (REPOS column / JSON repos[].repo). A child board that fails to
+          read is reported as an ERROR finding and its rows are ABSENT from
+          the totals; the command still exits 1 — degraded totals never read
+          as clean success. --skip-bad-lines arms the tolerant read on every
+          board in the view.
+  render  [-C dir] [-o out.html] [--tz Zone] [--json out.json] [--skip-bad-lines]
+  import  <export.json> [--dry-run] [--renumber]
+  serve   [-C dir] [--addr 127.0.0.1:8787]
+  install [-C repo] [--hook-path P] [--timeout S] [--dry-run]
+          [--fleet PAT] [--fleet-root DIR] [--lint-mode enforce|warn]
+          install the board-lint pre-commit hook; --fleet rolls out the same
+          hook across every git repo under --fleet-root (default ~) matching
+          the comma-separated glob-or-path list PAT, one outcome line per
+          repo (installed / already present / skipped-no-board /
+          skipped-no-binary / skipped / FAILED + why); a worktree checkout
+          (.git is a file) is skipped — its hook lives in the main checkout;
+          --lint-mode sets the reject-arm behavior on a boardctl validate
+          failure: enforce (default) blocks the commit, warn prints the
+          same evidence behind a WARN-ONLY banner and allows it (a
+          re-install flips the mode in place; --fleet carries the mode
+          into every hook it writes)
+  hook    install|uninstall|doctor|dispatch|flush
+          install --hook <post-commit|post-merge> --crier-url URL --secret-file PATH
+          [--source-id ID] [--self BIN] [--hook-path P] [--dry-run];
+          uninstall --hook <post-commit|post-merge> [--hook-path P];
+          doctor [--probe-timeout 2s];
+          dispatch --hook <post-commit|post-merge> [--crier-url URL] [--secret-file PATH]
+          [--source-id ID] [--batch-cap N] [--budget 10s] [--dry-run];
+          flush [--dry-run]
+          git-hook intake for the crier pipeline (BOARDCTL-HOOK-001). install
+          appends a delimited managed block to .git/hooks/<hook> (never
+          replacing a sibling body); uninstall removes ONLY that block and
+          restores the pre-install bytes exactly. dispatch diffs HEAD^..HEAD
+          (post-commit) or ORIG_HEAD..HEAD (post-merge), and POSTs each newly
+          added/seen pending row to <crier-url>/ingress/webhooks/<source-id>
+          signed with X-Crier-Timestamp + sha256=HMAC(secret, timestamp.body)
+          and Idempotency-Key boardctl:<row-id>:<content-hash> (the hash
+          excludes the row id). It NEVER blocks the commit: every failure exits
+          0, undelivered rows spool beside the board and, after 3 attempts,
+          become an operator-visible dead-letter record. doctor names every
+          failing condition (exit 1); flush drains the spool on demand.
+  umbrella [--list|--stats|--validate] [--status s1,s2] [--json] [--strict]
+           [--skip-bad-lines] [-C dir]
+          read-only unified view over this repo and every child board
+          symlinked under .coding-hermes/links/ (one symlink per child
+          repo, named after the repo, aimed at <child>/.coding-hermes).
+          --status filters the --list task table (comma-separated
+          statuses; aliases like done/todo normalize).
+          Tasks keep repo provenance; ids are repo-qualified (<repo>/<id>),
+          colliding ids stay distinct, and cross-board depends_on refs
+          resolve only when unambiguous (AMBIGUOUS is reported, never
+          guessed). Broken/looping/out-of-repo links are findings (exit 1),
+          never followed. NEVER writes — writes stay single-repo via -C.
+          Line-level reads: by default the FIRST unparseable line in any
+          board aborts the whole view (exit 1, no partial output);
+          --skip-bad-lines degrades instead — every parseable row from
+          every healthy board is still counted/listed, each unparseable
+          line is reported on stderr as a SKIPPED-LINES block naming its
+          board and file:line, and the command exits 1
+
+--skip-bad-lines (list/show/stats/validate/render/umbrella): read the board
+tolerantly, keeping every line that parses; unparseable lines are reported on
+stderr as a SKIPPED-LINES evidence block and the command exits 1 even though it
+produced its normal output. Without the flag the first unparseable line aborts.
+For umbrella the block names each skipped line's board + file:line and the
+parseable rows of every healthy child board are still counted/listed.
+validate --repair: salvage every parseable row into <boarddir>/tasks.rewritten.jsonl
+(manual review file — tasks.jsonl is never overwritten).
+validate --strict-keys: treat BT-056 key-uniformity drift as an error (exit 1).
+validate --fail-on dangling-dep: treat a dangling depends_on reference (a
+warning by default) as a failure (exit 1). The pre-commit hook installed by
+'boardctl install' passes this flag; plain validate stays exit 0.
+Every validate run prints the census line "key uniformity: N/M rows carry only
+canon keys" — quote it as evidence of zero drift.
+
+-C resolves the board dir: a repo root (looks for .coding-hermes/board),
+.coding-hermes, or the board dir itself. Defaults to the current directory.
+initialized board at /tmp/TestBT041EventWithoutTypeRefusesAndWritesNothing2407399371/001/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestBT041EventGateDoesNotBiteExplicitTypes1171348127/001/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+event id 1 appended to /tmp/TestBT041EventGateDoesNotBiteExplicitTypes1171348127/001/.coding-hermes/board/events.jsonl
+boardctl: usage
+boardctl: usage
+board-lint pre-commit hook installed at /tmp/TestBT053FleetRunWiring3009342155/001/single/.git/hooks/pre-commit (timeout 30s)
+board-lint pre-commit hook installed at /tmp/TestBT054InstallFreshHook1636766646/001/.git/hooks/pre-commit (timeout 30s)
+board-lint pre-commit hook installed at /tmp/TestBT054InstallChainedKeepsExistingHook3023722713/001/.git/hooks/pre-commit (timeout 30s)
+board-lint pre-commit hook installed at /tmp/TestBT054InstallIdempotent2101767421/001/.git/hooks/pre-commit (timeout 30s)
+board-lint pre-commit hook installed at /tmp/TestBT054InstallIdempotent2101767421/001/.git/hooks/pre-commit (timeout 30s)
+boardctl: boardctl install: no git repository found above /tmp/TestBT054InstallOutsideGitRepo1949420129/001 (no .git directory)
+boardctl: usage
+board-lint pre-commit hook installed at /tmp/TestBT054InstallTimeoutFlag683053463/001/.git/hooks/pre-commit (timeout 5s)
+board: /tmp/TestBT054ValidateFailOnDanglingDep1450130868/002/.coding-hermes/board (topology A)
+rows: 1 tasks, 1 events, 0 fixtures, header parsed
+key uniformity: 1/1 rows carry only canon keys (0 drift)
+[warn] tasks.jsonl line 1 (task CLEAN-1): created_at absent — the report parser excludes this row from time-based metrics; hand-edit the row to add a parseable created_at
+RESULT: OK (1 warning(s))
+boardctl: validate: unknown --fail-on class "bogus-class" (recognized: dangling-dep): usage
+updated task EXIST-1: title
+boardctl: --normalize cannot be combined with --title (it already canonicalizes status/guard_result/ci_result)
+updated task EXIST-1: foreman_note
+updated task EXIST-1: foreman_note
+updated task EXIST-1: foreman_note
+updated task EXIST-1: title
+updated task EXIST-1: status
+board: /tmp/TestBT069WarnModeStandaloneAllowsCommit1985731234/001/.coding-hermes/board (topology A)
+rows: 2 tasks, 1 events, 1 fixtures, header parsed
+key uniformity: 2/2 rows carry only canon keys (0 drift)
+[warn] tasks.jsonl line 1 (task DUP-1): created_at absent — the report parser excludes this row from time-based metrics; hand-edit the row to add a parseable created_at
+[error] tasks.jsonl line 2: duplicate task id "DUP-1" (also line 1)
+[warn] tasks.jsonl line 2 (task DUP-1): created_at absent — the report parser excludes this row from time-based metrics; hand-edit the row to add a parseable created_at
+RESULT: FAIL (1 error(s), 2 warning(s))
+boardctl: validation failed
+board-lint pre-commit hook installed at /tmp/TestBT069WarnModeStandaloneAllowsCommit1985731234/001/.git/hooks/pre-commit (timeout 30s)
+board: /tmp/TestBT069EnforceModeStandaloneStillRejects2088324656/001/.coding-hermes/board (topology A)
+rows: 2 tasks, 1 events, 1 fixtures, header parsed
+key uniformity: 2/2 rows carry only canon keys (0 drift)
+[warn] tasks.jsonl line 1 (task DUP-1): created_at absent — the report parser excludes this row from time-based metrics; hand-edit the row to add a parseable created_at
+[error] tasks.jsonl line 2: duplicate task id "DUP-1" (also line 1)
+[warn] tasks.jsonl line 2 (task DUP-1): created_at absent — the report parser excludes this row from time-based metrics; hand-edit the row to add a parseable created_at
+RESULT: FAIL (1 error(s), 2 warning(s))
+boardctl: validation failed
+board-lint pre-commit hook installed at /tmp/TestBT069EnforceModeStandaloneStillRejects2088324656/001/.git/hooks/pre-commit (timeout 30s)
+board-lint pre-commit hook installed at /tmp/TestBT069LintModeSwitchInPlace228514449/001/.git/hooks/pre-commit (timeout 30s)
+board-lint pre-commit hook installed at /tmp/TestBT069LintModeSwitchInPlace228514449/001/.git/hooks/pre-commit (timeout 30s)
+board-lint pre-commit hook installed at /tmp/TestBT069LintModeSwitchInPlace228514449/001/.git/hooks/pre-commit (timeout 30s)
+board: /tmp/TestBT069WarnChainedBodyRunsAndAllows382373787/001/.coding-hermes/board (topology A)
+rows: 2 tasks, 1 events, 1 fixtures, header parsed
+key uniformity: 2/2 rows carry only canon keys (0 drift)
+[warn] tasks.jsonl line 1 (task DUP-1): created_at absent — the report parser excludes this row from time-based metrics; hand-edit the row to add a parseable created_at
+[error] tasks.jsonl line 2: duplicate task id "DUP-1" (also line 1)
+[warn] tasks.jsonl line 2 (task DUP-1): created_at absent — the report parser excludes this row from time-based metrics; hand-edit the row to add a parseable created_at
+RESULT: FAIL (1 error(s), 2 warning(s))
+boardctl: validation failed
+board-lint pre-commit hook installed at /tmp/TestBT069WarnChainedBodyRunsAndAllows382373787/001/.git/hooks/pre-commit (timeout 30s)
+boardctl: boardctl install: unknown --lint-mode mode "bogus" (recognized: enforce, warn): usage
+boardctl: boardctl install: unknown --lint-mode mode "bogus" (recognized: enforce, warn): usage
+created task PAPER-CLI-1 (appended to /tmp/TestCmdCreatePaperworkLanePriorities2589215333/001/.coding-hermes/board/tasks.jsonl)
+created task PAPER-CLI-1 (appended to /tmp/TestCmdCreatePaperworkLanePriorities2589215333/002/.coding-hermes/board/tasks.jsonl)
+created task PAPER-CLI-1 (appended to /tmp/TestCmdCreatePaperworkLanePriorities2589215333/003/.coding-hermes/board/tasks.jsonl)
+created task PAPER-CLI-1 (appended to /tmp/TestCmdCreatePaperworkLanePriorities2589215333/004/.coding-hermes/board/tasks.jsonl)
+created task PAPER-CLI-1 (appended to /tmp/TestCmdCreatePaperworkLanePriorities2589215333/005/.coding-hermes/board/tasks.jsonl)
+created task PAPER-CLI-1 (appended to /tmp/TestCmdCreatePaperworkLanePriorities2589215333/006/.coding-hermes/board/tasks.jsonl)
+created task PAPER-CLI-1 (appended to /tmp/TestCmdCreatePaperworkLanePriorities2589215333/007/.coding-hermes/board/tasks.jsonl)
+created task PAPER-CLI-1 (appended to /tmp/TestCmdCreatePaperworkLanePriorities2589215333/008/.coding-hermes/board/tasks.jsonl)
+boardctl: usage: --addr "0.0.0.0:8787" refuses non-loopback host "0.0.0.0": serve binds 127.0.0.1, localhost or ::1 only (spec 6.1: loopback convenience uploader, no auth, no TLS)
+boardctl: usage: --addr "10.0.0.1:8787" refuses non-loopback host "10.0.0.1": serve binds 127.0.0.1, localhost or ::1 only (spec 6.1: loopback convenience uploader, no auth, no TLS)
+boardctl serve: /ui payload is 5.0 MB, over the ~5 MB size guardrail (analytics 6.3) — not an error
+created task DF-C1 (appended to /tmp/TestCmdCreateDeferredWritesFlag610227622/001/.coding-hermes/board/tasks.jsonl)
+created task DF-C2 (appended to /tmp/TestCmdCreateOmittedDeferredWritesNoKey786065325/001/.coding-hermes/board/tasks.jsonl)
+updated task EXIST-2: deferred
+updated task EXIST-2: worker_summary
+updated task EXIST-1: deferred, defer_reason
+created task DF-29A (appended to /tmp/TestCmdCreateThenUndeferRemovesKey957030452/001/.coding-hermes/board/tasks.jsonl)
+updated task EXIST-2: deferred
+created task AS-C1 (appended to /tmp/TestCmdCreateAssociationFlagsMultiValue2336736846/001/.coding-hermes/board/tasks.jsonl)
+boardctl: pull_requests "bad id!" is not a GitHub PR URL or a bare PR number (accepted: https://github.com/owner/repo/pull/123, or 123)
+updated task EXIST-1: pull_requests
+updated task EXIST-1: pull_requests
+updated task EXIST-1: branches
+updated task EXIST-1: worktrees
+updated task EXIST-1: pull_requests
+updated task EXIST-LEG: pull_requests
+updated task EXIST-1: pull_requests
+updated task EXIST-1: 
+boardctl: pull_requests "nope!" is not a GitHub PR URL or a bare PR number (accepted: https://github.com/owner/repo/pull/123, or 123)
+updated task EXIST-1: pull_requests
+updated task EXIST-1: branches
+updated task EXIST-1: pull_requests
+updated task EXIST-1: branches
+updated task EXIST-1: worktrees
+updated task EXIST-1: pull_requests
+updated task EXIST-1: branches
+wrote /tmp/TestExportImportRoundTripsAssociations221784869/002/export.json (board-report/v1 payload)
+wrote /tmp/TestExportImportRoundTripsAssociations221784869/003/report.html (66857 bytes, 1 board(s))
+updated task EXIST-LEG: pull_requests
+initialized board at /tmp/TestBT078UmbrellaCensusE2E3939863665/001/umbrella/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestBT078UmbrellaCensusE2E3939863665/001/childA/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestBT078UmbrellaCensusE2E3939863665/001/childB/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+created task CHILDA-1 (appended to /tmp/TestBT078UmbrellaCensusE2E3939863665/001/childA/.coding-hermes/board/tasks.jsonl)
+created task CHILDA-2 (appended to /tmp/TestBT078UmbrellaCensusE2E3939863665/001/childA/.coding-hermes/board/tasks.jsonl)
+created task CHILDB-1 (appended to /tmp/TestBT078UmbrellaCensusE2E3939863665/001/childB/.coding-hermes/board/tasks.jsonl)
+initialized board at /tmp/TestBT078UmbrellaListCollidingIDs3334054899/001/umbrella/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestBT078UmbrellaListCollidingIDs3334054899/001/childA/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestBT078UmbrellaListCollidingIDs3334054899/001/childB/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+created task SHARED-1 (appended to /tmp/TestBT078UmbrellaListCollidingIDs3334054899/001/childA/.coding-hermes/board/tasks.jsonl)
+created task SHARED-1 (appended to /tmp/TestBT078UmbrellaListCollidingIDs3334054899/001/childB/.coding-hermes/board/tasks.jsonl)
+initialized board at /tmp/TestBT078UmbrellaAmbiguousDepReported1831159432/001/umbrella/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestBT078UmbrellaAmbiguousDepReported1831159432/001/childA/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestBT078UmbrellaAmbiguousDepReported1831159432/001/childB/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+created task SHARED-1 (appended to /tmp/TestBT078UmbrellaAmbiguousDepReported1831159432/001/childA/.coding-hermes/board/tasks.jsonl)
+created task SHARED-1 (appended to /tmp/TestBT078UmbrellaAmbiguousDepReported1831159432/001/childB/.coding-hermes/board/tasks.jsonl)
+initialized board at /tmp/TestBT078UmbrellaCrossRepoDepResolves352342526/001/umbrella/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestBT078UmbrellaCrossRepoDepResolves352342526/001/childA/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestBT078UmbrellaCrossRepoDepResolves352342526/001/childB/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+created task ONLY-B-1 (appended to /tmp/TestBT078UmbrellaCrossRepoDepResolves352342526/001/childB/.coding-hermes/board/tasks.jsonl)
+initialized board at /tmp/TestBT078UmbrellaBrokenAndLoopLinksExit12773430867/001/umbrella/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestBT078UmbrellaBrokenAndLoopLinksExit12773430867/001/childA/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestBT078UmbrellaBrokenAndLoopLinksExit12773430867/001/childB/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+created task CHILDA-1 (appended to /tmp/TestBT078UmbrellaBrokenAndLoopLinksExit12773430867/001/childA/.coding-hermes/board/tasks.jsonl)
+initialized board at /tmp/TestBT078UmbrellaZeroWritesThroughLinks2036948857/001/umbrella/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestBT078UmbrellaZeroWritesThroughLinks2036948857/001/childA/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestBT078UmbrellaZeroWritesThroughLinks2036948857/001/childB/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+created task CHILDA-1 (appended to /tmp/TestBT078UmbrellaZeroWritesThroughLinks2036948857/001/childA/.coding-hermes/board/tasks.jsonl)
+created task CHILDB-1 (appended to /tmp/TestBT078UmbrellaZeroWritesThroughLinks2036948857/001/childB/.coding-hermes/board/tasks.jsonl)
+initialized board at /tmp/TestBT078DirectRootBehaviorUnchanged3366692700/001/umbrella/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestBT078DirectRootBehaviorUnchanged3366692700/001/childA/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestBT078DirectRootBehaviorUnchanged3366692700/001/childB/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+created task CHILDA-1 (appended to /tmp/TestBT078DirectRootBehaviorUnchanged3366692700/001/childA/.coding-hermes/board/tasks.jsonl)
+created task CHILDA-2 (appended to /tmp/TestBT078DirectRootBehaviorUnchanged3366692700/001/childA/.coding-hermes/board/tasks.jsonl)
+initialized board at /tmp/TestBT078UmbrellaJSONCensus3143617872/001/umbrella/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestBT078UmbrellaJSONCensus3143617872/001/childA/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestBT078UmbrellaJSONCensus3143617872/001/childB/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+created task CHILDA-1 (appended to /tmp/TestBT078UmbrellaJSONCensus3143617872/001/childA/.coding-hermes/board/tasks.jsonl)
+initialized board at /tmp/TestBT078UmbrellaStrict2632299564/001/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestBT078UmbrellaModeConflicts3767913538/001/umbrella/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestBT078UmbrellaModeConflicts3767913538/001/childA/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestBT078UmbrellaModeConflicts3767913538/001/childB/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestBT078UmbrellaStatsE2E1829330825/001/umbrella/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestBT078UmbrellaStatsE2E1829330825/001/childA/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestBT078UmbrellaStatsE2E1829330825/001/childB/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+created task CHILDA-1 (appended to /tmp/TestBT078UmbrellaStatsE2E1829330825/001/childA/.coding-hermes/board/tasks.jsonl)
+created task CHILDB-1 (appended to /tmp/TestBT078UmbrellaStatsE2E1829330825/001/childB/.coding-hermes/board/tasks.jsonl)
+created task CHILDB-2 (appended to /tmp/TestBT078UmbrellaStatsE2E1829330825/001/childB/.coding-hermes/board/tasks.jsonl)
+initialized board at /tmp/TestBT078UmbrellaAliasDedupeE2E2365097472/001/umbrella/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestBT078UmbrellaAliasDedupeE2E2365097472/001/childA/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestBT078UmbrellaAliasDedupeE2E2365097472/001/childB/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+created task QA-BT82-1 (appended to /tmp/TestCmdTreeEvidenceRoundTripAndInvalidNoWrite2912289618/001/.coding-hermes/board/tasks.jsonl)
+boardctl: evidence fingerprint "bad" must be exactly 64 hexadecimal characters
+created task QA-BT82-3 (appended to /tmp/TestCmdTreeEvidenceKeepsFindingDedupeSeparate2794036101/001/.coding-hermes/board/tasks.jsonl)
+DUPLICATE-SUPPRESSED: QA-BT82-3 matches fingerprint 90bc87a69e770358dd2117131e220d0a74f165d6904467ad54cfc366fa01db6b — the finding is already open (normalized title+reasoning match); evidence the existing row instead of refiling it, or pass --force to file it as a variant
+initialized board at /tmp/TestBT093UmbrellaInitiativesCLI2842359959/001/umbrella/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestBT093UmbrellaInitiativesCLI2842359959/001/childA/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestBT093UmbrellaInitiativesCLI2842359959/001/childB/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+created task BT93-A1 (appended to /tmp/TestBT093UmbrellaInitiativesCLI2842359959/001/childA/.coding-hermes/board/tasks.jsonl)
+created task BT93-A2 (appended to /tmp/TestBT093UmbrellaInitiativesCLI2842359959/001/childA/.coding-hermes/board/tasks.jsonl)
+created task BT93-B1 (appended to /tmp/TestBT093UmbrellaInitiativesCLI2842359959/001/childB/.coding-hermes/board/tasks.jsonl)
+created task BT93-U1 (appended to /tmp/TestBT093UmbrellaInitiativesCLI2842359959/001/umbrella/.coding-hermes/board/tasks.jsonl)
+initialized board at /tmp/TestBT093UmbrellaInitiativesJSON746503471/001/umbrella/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestBT093UmbrellaInitiativesJSON746503471/001/childA/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestBT093UmbrellaInitiativesJSON746503471/001/childB/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+created task BT93-A1 (appended to /tmp/TestBT093UmbrellaInitiativesJSON746503471/001/childA/.coding-hermes/board/tasks.jsonl)
+created task BT93-A2 (appended to /tmp/TestBT093UmbrellaInitiativesJSON746503471/001/childA/.coding-hermes/board/tasks.jsonl)
+created task BT93-B1 (appended to /tmp/TestBT093UmbrellaInitiativesJSON746503471/001/childB/.coding-hermes/board/tasks.jsonl)
+initialized board at /tmp/TestBT093UmbrellaInitiativesCorruptChildExit11921654771/001/umbrella/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestBT093UmbrellaInitiativesCorruptChildExit11921654771/001/childA/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestBT093UmbrellaInitiativesCorruptChildExit11921654771/001/childB/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+created task BT93-A1 (appended to /tmp/TestBT093UmbrellaInitiativesCorruptChildExit11921654771/001/childA/.coding-hermes/board/tasks.jsonl)
+created task BT93-B1 (appended to /tmp/TestBT093UmbrellaInitiativesCorruptChildExit11921654771/001/childB/.coding-hermes/board/tasks.jsonl)
+initialized board at /tmp/TestBT093UmbrellaInitiativesBrokenLinkFinding636976681/001/umbrella/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestBT093UmbrellaInitiativesBrokenLinkFinding636976681/001/childA/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestBT093UmbrellaInitiativesBrokenLinkFinding636976681/001/childB/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+created task BT93-A1 (appended to /tmp/TestBT093UmbrellaInitiativesBrokenLinkFinding636976681/001/childA/.coding-hermes/board/tasks.jsonl)
+initialized board at /tmp/TestBT093UmbrellaInitiativesSkipBadLines2491036440/001/umbrella/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestBT093UmbrellaInitiativesSkipBadLines2491036440/001/childA/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestBT093UmbrellaInitiativesSkipBadLines2491036440/001/childB/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+created task BT93-A1 (appended to /tmp/TestBT093UmbrellaInitiativesSkipBadLines2491036440/001/childA/.coding-hermes/board/tasks.jsonl)
+created task BT93-B1 (appended to /tmp/TestBT093UmbrellaInitiativesSkipBadLines2491036440/001/childB/.coding-hermes/board/tasks.jsonl)
+initialized board at /tmp/TestBT093UmbrellaInitiativesUsage580660375/001/umbrella/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestBT093UmbrellaInitiativesUsage580660375/001/childA/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestBT093UmbrellaInitiativesUsage580660375/001/childB/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestBT093SeededSingleBoardUnchanged3925972798/001/umbrella/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestBT093SeededSingleBoardUnchanged3925972798/001/childA/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestBT093SeededSingleBoardUnchanged3925972798/001/childB/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+created task BT93-A1 (appended to /tmp/TestBT093SeededSingleBoardUnchanged3925972798/001/childA/.coding-hermes/board/tasks.jsonl)
+updated task EXIST-1: priority
+updated task EXIST-1: priority
+boardctl: priority "PX" not in vocabulary {P0,P1,P2,P3,P4,P5} (bare 0-5 are normalized; use e.g. --priority P1)
+updated task EXIST-1: detail
+boardctl: --normalize cannot be combined with --priority (it already canonicalizes status/guard_result/ci_result)
+boardctl: --normalize cannot be combined with --evidence-run-id (it already canonicalizes status/guard_result/ci_result)
+initialized board at /tmp/TestDF25DoctorDistinguishesTopologyBFromCorruptLineOnevalid_lin2653880734/001/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+created task DF25-1 (appended to /tmp/TestDF25DoctorDistinguishesTopologyBFromCorruptLineOnevalid_lin2653880734/001/.coding-hermes/board/tasks.jsonl)
+initialized board at /tmp/TestDF25DoctorDistinguishesTopologyBFromCorruptLineOnecorrupt_l470858645/001/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+created task DF25-1 (appended to /tmp/TestDF25DoctorDistinguishesTopologyBFromCorruptLineOnecorrupt_l470858645/001/.coding-hermes/board/tasks.jsonl)
+initialized board at /tmp/TestDFBoardctl27ValidateWarnsOnBadTimestamps3082395933/001/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+created task DF27-SEED (appended to /tmp/TestDFBoardctl27ValidateWarnsOnBadTimestamps3082395933/001/.coding-hermes/board/tasks.jsonl)
+initialized board at /tmp/TestDFBoardctl27CleanBoardValidatesQuiet285802515/001/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+created task DF27-CLEAN-A (appended to /tmp/TestDFBoardctl27CleanBoardValidatesQuiet285802515/001/.coding-hermes/board/tasks.jsonl)
+created task DF27-CLEAN-B (appended to /tmp/TestDFBoardctl27CleanBoardValidatesQuiet285802515/001/.coding-hermes/board/tasks.jsonl)
+boardctl: WARN completion debt for "DF27-CLEAN-A" (): repository unavailable; commit product paths could not be measured; use a real commit, bind an evidence run, or deliberately record this id with --record-debt
+updated task DF27-CLEAN-A: status, completed_at, detail, updated_at
+initialized board at /tmp/TestDFBoardCTL34UmbrellaStatsCLIGatesPriorityBuckets3136292920/001/umbrella/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestDFBoardCTL34UmbrellaStatsCLIGatesPriorityBuckets3136292920/001/childA/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestDFBoardCTL34UmbrellaStatsCLIGatesPriorityBuckets3136292920/001/childB/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+created task DF34-A1 (appended to /tmp/TestDFBoardCTL34UmbrellaStatsCLIGatesPriorityBuckets3136292920/001/childA/.coding-hermes/board/tasks.jsonl)
+created task DF34-B1 (appended to /tmp/TestDFBoardCTL34UmbrellaStatsCLIGatesPriorityBuckets3136292920/001/childB/.coding-hermes/board/tasks.jsonl)
+initialized board at /tmp/TestDFBoardCTL34UmbrellaStatsStrictFailsOnPriorityWarnings1189132996/001/umbrella/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestDFBoardCTL34UmbrellaStatsStrictFailsOnPriorityWarnings1189132996/001/childA/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestDFBoardCTL34UmbrellaStatsStrictFailsOnPriorityWarnings1189132996/001/childB/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+created task DF34-A1 (appended to /tmp/TestDFBoardCTL34UmbrellaStatsStrictFailsOnPriorityWarnings1189132996/001/childA/.coding-hermes/board/tasks.jsonl)
+initialized board at /tmp/TestDF36CLIDryRun2092091448/001/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestDF36CLIApply2329652712/001/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestDF36CLICleanNoop1384010244/001/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestDF36CLIJSON1278788925/001/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestDFBoardCTL37UmbrellaListSingleStatus4064243354/001/umbrella/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestDFBoardCTL37UmbrellaListSingleStatus4064243354/001/childA/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestDFBoardCTL37UmbrellaListSingleStatus4064243354/001/childB/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+created task DF37-A1 (appended to /tmp/TestDFBoardCTL37UmbrellaListSingleStatus4064243354/001/childA/.coding-hermes/board/tasks.jsonl)
+created task DF37-B1 (appended to /tmp/TestDFBoardCTL37UmbrellaListSingleStatus4064243354/001/childB/.coding-hermes/board/tasks.jsonl)
+initialized board at /tmp/TestDFBoardCTL37UmbrellaListCommaSeparatedStatuses3789119725/001/umbrella/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestDFBoardCTL37UmbrellaListCommaSeparatedStatuses3789119725/001/childA/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestDFBoardCTL37UmbrellaListCommaSeparatedStatuses3789119725/001/childB/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+created task DF37-A1 (appended to /tmp/TestDFBoardCTL37UmbrellaListCommaSeparatedStatuses3789119725/001/childA/.coding-hermes/board/tasks.jsonl)
+initialized board at /tmp/TestDFBoardCTL37UmbrellaListAliasesNormalize3210950245/001/umbrella/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestDFBoardCTL37UmbrellaListAliasesNormalize3210950245/001/childA/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestDFBoardCTL37UmbrellaListAliasesNormalize3210950245/001/childB/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+created task DF37-A1 (appended to /tmp/TestDFBoardCTL37UmbrellaListAliasesNormalize3210950245/001/childA/.coding-hermes/board/tasks.jsonl)
+initialized board at /tmp/TestDFBoardCTL37UmbrellaListUnknownStatusUsageError2133707518/001/umbrella/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestDFBoardCTL37UmbrellaListUnknownStatusUsageError2133707518/001/childA/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestDFBoardCTL37UmbrellaListUnknownStatusUsageError2133707518/001/childB/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+created task DF37-A1 (appended to /tmp/TestDFBoardCTL37UmbrellaListUnknownStatusUsageError2133707518/001/childA/.coding-hermes/board/tasks.jsonl)
+initialized board at /tmp/TestDFBoardCTL37UmbrellaStatusIsListOnly1941759215/001/umbrella/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestDFBoardCTL37UmbrellaStatusIsListOnly1941759215/001/childA/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestDFBoardCTL37UmbrellaStatusIsListOnly1941759215/001/childB/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+created task DF37-A1 (appended to /tmp/TestDFBoardCTL37UmbrellaStatusIsListOnly1941759215/001/childA/.coding-hermes/board/tasks.jsonl)
+initialized board at /tmp/TestDF46CLIDuplicateKeyRefusalIsActionable2098177992/001/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestDF46CLIApplyAlsoRefuses575592343/001/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestDF46CLISkipBadLinesFlagRemoved2187115854/001/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestDF47DefaultFailClosedUnchanged1181766839/001/umbrella/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestDF47DefaultFailClosedUnchanged1181766839/001/childA/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestDF47DefaultFailClosedUnchanged1181766839/001/childB/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+created task CHILDA-1 (appended to /tmp/TestDF47DefaultFailClosedUnchanged1181766839/001/childA/.coding-hermes/board/tasks.jsonl)
+created task CHILDA-2 (appended to /tmp/TestDF47DefaultFailClosedUnchanged1181766839/001/childA/.coding-hermes/board/tasks.jsonl)
+created task CHILDB-1 (appended to /tmp/TestDF47DefaultFailClosedUnchanged1181766839/001/childB/.coding-hermes/board/tasks.jsonl)
+initialized board at /tmp/TestDF47StatsSkipBadDegrades1032433480/001/umbrella/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestDF47StatsSkipBadDegrades1032433480/001/childA/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestDF47StatsSkipBadDegrades1032433480/001/childB/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+created task CHILDA-1 (appended to /tmp/TestDF47StatsSkipBadDegrades1032433480/001/childA/.coding-hermes/board/tasks.jsonl)
+created task CHILDA-2 (appended to /tmp/TestDF47StatsSkipBadDegrades1032433480/001/childA/.coding-hermes/board/tasks.jsonl)
+created task CHILDB-1 (appended to /tmp/TestDF47StatsSkipBadDegrades1032433480/001/childB/.coding-hermes/board/tasks.jsonl)
+initialized board at /tmp/TestDF47ListSkipBadDegrades1428861130/001/umbrella/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestDF47ListSkipBadDegrades1428861130/001/childA/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestDF47ListSkipBadDegrades1428861130/001/childB/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+created task CHILDA-1 (appended to /tmp/TestDF47ListSkipBadDegrades1428861130/001/childA/.coding-hermes/board/tasks.jsonl)
+created task CHILDA-2 (appended to /tmp/TestDF47ListSkipBadDegrades1428861130/001/childA/.coding-hermes/board/tasks.jsonl)
+created task CHILDB-1 (appended to /tmp/TestDF47ListSkipBadDegrades1428861130/001/childB/.coding-hermes/board/tasks.jsonl)
+initialized board at /tmp/TestDF47CensusSkipBadDegrades2062839847/001/umbrella/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestDF47CensusSkipBadDegrades2062839847/001/childA/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestDF47CensusSkipBadDegrades2062839847/001/childB/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+created task CHILDA-1 (appended to /tmp/TestDF47CensusSkipBadDegrades2062839847/001/childA/.coding-hermes/board/tasks.jsonl)
+created task CHILDA-2 (appended to /tmp/TestDF47CensusSkipBadDegrades2062839847/001/childA/.coding-hermes/board/tasks.jsonl)
+created task CHILDB-1 (appended to /tmp/TestDF47CensusSkipBadDegrades2062839847/001/childB/.coding-hermes/board/tasks.jsonl)
+initialized board at /tmp/TestDF47JSONSkipBadKeepsStdoutParseable3683942345/001/umbrella/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestDF47JSONSkipBadKeepsStdoutParseable3683942345/001/childA/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestDF47JSONSkipBadKeepsStdoutParseable3683942345/001/childB/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+created task CHILDA-1 (appended to /tmp/TestDF47JSONSkipBadKeepsStdoutParseable3683942345/001/childA/.coding-hermes/board/tasks.jsonl)
+created task CHILDA-2 (appended to /tmp/TestDF47JSONSkipBadKeepsStdoutParseable3683942345/001/childA/.coding-hermes/board/tasks.jsonl)
+created task CHILDB-1 (appended to /tmp/TestDF47JSONSkipBadKeepsStdoutParseable3683942345/001/childB/.coding-hermes/board/tasks.jsonl)
+initialized board at /tmp/TestDF47HelpDocumentsBothModes1543632333/001/umbrella/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestDF47HelpDocumentsBothModes1543632333/001/childA/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestDF47HelpDocumentsBothModes1543632333/001/childB/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+created task CHILDA-1 (appended to /tmp/TestDF47HelpDocumentsBothModes1543632333/001/childA/.coding-hermes/board/tasks.jsonl)
+created task CHILDA-2 (appended to /tmp/TestDF47HelpDocumentsBothModes1543632333/001/childA/.coding-hermes/board/tasks.jsonl)
+created task CHILDB-1 (appended to /tmp/TestDF47HelpDocumentsBothModes1543632333/001/childB/.coding-hermes/board/tasks.jsonl)
+initialized board at /tmp/TestDF47SkipBadOnHealthyUmbrellaStaysClean3376178068/001/umbrella/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestDF47SkipBadOnHealthyUmbrellaStaysClean3376178068/001/childA/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestDF47SkipBadOnHealthyUmbrellaStaysClean3376178068/001/childB/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+created task CHILDA-1 (appended to /tmp/TestDF47SkipBadOnHealthyUmbrellaStaysClean3376178068/001/childA/.coding-hermes/board/tasks.jsonl)
+created task CHILDB-1 (appended to /tmp/TestDF47SkipBadOnHealthyUmbrellaStaysClean3376178068/001/childB/.coding-hermes/board/tasks.jsonl)
+initialized board at /tmp/TestDF47SkipBadIsReadOnly2572076724/001/umbrella/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestDF47SkipBadIsReadOnly2572076724/001/childA/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestDF47SkipBadIsReadOnly2572076724/001/childB/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+created task CHILDA-1 (appended to /tmp/TestDF47SkipBadIsReadOnly2572076724/001/childA/.coding-hermes/board/tasks.jsonl)
+created task CHILDA-2 (appended to /tmp/TestDF47SkipBadIsReadOnly2572076724/001/childA/.coding-hermes/board/tasks.jsonl)
+created task CHILDB-1 (appended to /tmp/TestDF47SkipBadIsReadOnly2572076724/001/childB/.coding-hermes/board/tasks.jsonl)
+initialized board at /tmp/TestDF50CreateAcceptanceCriteriaCLI1257622338/001/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestDF50UpdateAcceptanceCriteriaCLI2472535877/001/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestDF50OmittedWritesNoKeyAndValidates548071618/001/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+created task RETRY-1 (appended to /tmp/TestCompletionRetryCLI18645593/001/.coding-hermes/board/tasks.jsonl)
+updated task RETRY-1: status, commit_hash, worker_summary, detail, updated_at
+updated task RETRY-1: 
+initialized board at /tmp/TestDF9CLIDefaultListAborts2078600597/001/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestDF9CLIListSkipBad3387996292/001/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestDF9CLIRepair1867407951/001/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestDF9CLIRepair1867407951/002/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestDF9CLICleanBoardNoop1916470279/001/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestDF9CLIStatsSkipBad1746958527/001/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+flag provided but not defined: -bad
+boardctl evidence baseline --record [-C dir]
+initialized board at /tmp/TestGR150CLIValidateRejectsFusedLine4222174680/001/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestGR150CLIListRejectsFusedLine3125486599/001/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestGR150CLIListSkipBadLinesReportsFusedEvidence150538332/001/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestGR150CLIShowRejectsFusedLine3905180700/001/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestGR150CLIValidateRepairRefusesFusedLine388157077/001/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestGR150CLICleanBoardStillPasses3561409091/001/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+boardctl: dispatchability report contains 1 dependency cycle(s)
+boardctl: dispatchability report contains 1 dependency cycle(s)
+boardctl: dispatchability report contains 1 dependency cycle(s)
+--- FAIL: TestGzipWrapperAccepted (0.00s)
+    gzipmw_test.go:70: gzip arm 92 bytes >= payload 67 bytes; no compression observed
+wrote /tmp/TestImportWrongBoardNames2656000069/003/export.json (board-report/v1 payload)
+wrote /tmp/TestImportWrongBoardNames2656000069/004/r.html (70140 bytes, 1 board(s))
+wrote /tmp/TestImportSameBoardNoop3645842784/002/export.json (board-report/v1 payload)
+wrote /tmp/TestImportSameBoardNoop3645842784/003/r.html (70134 bytes, 1 board(s))
+wrote /tmp/TestImportRestoresMissingTasks281577061/002/export.json (board-report/v1 payload)
+wrote /tmp/TestImportRestoresMissingTasks281577061/003/r.html (70134 bytes, 1 board(s))
+board: /tmp/TestImportRestoresMissingTasks281577061/004/.coding-hermes/board (topology A)
+rows: 4 tasks, 4 events, 1 fixtures, header parsed
+key uniformity: 4/4 rows carry only canon keys (0 drift)
+RESULT: OK (0 warning(s))
+wrote /tmp/TestImportEventsFreshSequencing1138004875/002/export.json (board-report/v1 payload)
+wrote /tmp/TestImportEventsFreshSequencing1138004875/003/r.html (70435 bytes, 1 board(s))
+wrote /tmp/TestImportConflictSkipPreservesRow3815492465/002/export.json (board-report/v1 payload)
+wrote /tmp/TestImportConflictSkipPreservesRow3815492465/003/r.html (70134 bytes, 1 board(s))
+wrote /tmp/TestImportConflictRenumber3795261941/002/export.json (board-report/v1 payload)
+wrote /tmp/TestImportConflictRenumber3795261941/003/r.html (70134 bytes, 1 board(s))
+wrote /tmp/TestImportFixturesPresent3472762879/002/export.json (board-report/v1 payload)
+wrote /tmp/TestImportFixturesPresent3472762879/003/r.html (70134 bytes, 1 board(s))
+wrote /tmp/TestImportFixturesAbsentSkipped1453699877/002/export.json (board-report/v1 payload)
+wrote /tmp/TestImportFixturesAbsentSkipped1453699877/003/r.html (70134 bytes, 1 board(s))
+boardctl: usage: import requires exactly one export path (got 0)
+flag provided but not defined: -bogus
+boardctl import <export.json> [--dry-run] [--renumber] [-C dir]
+boardctl: flag provided but not defined: -bogus
+boardctl: unknown command "importx"
+
+boardctl — manage coding-hermes JSONL foreman boards
+
+usage:
+  boardctl [-C <repo-or-board-dir>] <command> [flags]
+
+commands:
+  init    [-C dir] [--project P] [--namespace NS]   bootstrap a fresh board
+  types   [-C dir] [--json] [--doctor]   show declared ticket types, templates and metadata schema
+  list    [--status S] [--priority P] [--initiative SLUG] [--initiative-ref-repo REPO] [--actionable] [--json] [--all] [--skip-bad-lines]
+  show    <id> [--events]
+  next-id --family CF [--width N] [--json]   (prints the next free id; read-only)
+  next    [-C dir]   (prints the highest-priority dispatchable row; read-only)
+  ready   [-C dir] [--initiative SLUG] [--json] [--blocked] [--skip-bad-lines]
+  direction [-C dir] [--json] [--skip-bad-lines]
+  create  --id ID --title T [--type SLUG] [--meta k=v]... [--priority P] [--complexity N] [--depends-on a,b]
+          [--reasoning R] [--capability-tags a,b] [--initiative-ref REPO:PATH#ANCHOR]... [--status pending] [--force]
+          [--acceptance-criteria TEXT] [--evidence-run-id RUN] [--evidence-fingerprint FP] [--evidence-artifact PATH]... [--worktree PATH] [--branch NAME]
+          [--session ID]... [--pull-request PR]... [--assoc-branch B]... [--assoc-worktree PATH]... [--deferred] [--defer-reason R] [--defer-review-by DATE]   (a re-detected finding is REFUSED with exit 2)
+  update  <id> --status complete [--title T] [--priority P1] [--worker-status S]
+          [--commit-hash SHA] [--record-debt] [--guard PASS|FAIL|SKIP] [--ci GREEN|RED|SKIP]
+          [--repoint-commit SHA]  (re-judge re-point: replace a COMPLETED row's commit_hash;
+          refused on non-complete rows; appends a disclosure note; emits no event)
+          [--summary S] [--note S (appends)] [--blocked-reason R] [--completed-at TS]
+          [--replace] [--worktree PATH] [--branch NAME] [--session ID]...
+          [--acceptance-criteria TEXT]
+          [--pull-request PR]... [--assoc-branch B]... [--assoc-worktree PATH]...
+          (repeatable; each merges one element into its pull_requests/
+          branches/worktrees dimension — existing elements, the other
+          dimensions, and the singular worktree/branch fields survive)
+          [--evidence-run-id RUN] [--evidence-fingerprint FP] [--evidence-artifact PATH]... [--deferred true|false] [--defer-reason R] [--defer-review-by DATE] [--normalize] [--force]
+          [--initiative SLUG | --clear-initiative] [--initiative-ref REPO:PATH#ANCHOR]... [--clear-initiative-refs]
+          (--initiative scopes the row into a programme and prints/rolls up under
+          'initiatives'; --clear-initiative REMOVES the key, leaving no empty
+          string to filter on. Together they are a usage error, not a precedence
+          rule. Comparison on read is case-insensitive; writes store lowercase.)
+          (--status complete REQUIRES --evidence-run-id: a completion without a
+          bound run is REFUSED — TR-251; doctor reports the historic debt as
+          verified_complete_share)
+  event   --type task_created|task_dispatched|task_completed|audit|...
+          [--task-id ID] [--actor foreman] [--detail @file | --detail-text '...']
+          [--tick N] [--no-tick-write]
+  header  [--json] [--set-ticks-total N] [--set-ticks-idle N] [--set-last-commit SHA] [--set-last-tick TIMESTAMP]
+  validate [--skip-bad-lines] [--repair] [--strict-keys] [--fail-on dangling-dep]
+  sweep-status [--apply] [--decide] [--json] [--skip-bad-lines]
+           report (and with --apply fix) off-vocabulary task statuses on ONE
+           board: known read aliases are normalized to their canonical form;
+           unknown statuses (duplicate, parked, ...) are NEVER guessed — they
+           are reported with the explicit decision needed. --decide adds the
+           machine-checkable decisions: off-vocab guard/ci prose maps by rule
+           (first token PASS|OK->PASS, FAIL|ERROR->FAIL, GREEN->GREEN,
+           RED->RED; standalone SKIP or N/A -> SKIP; standalone SUCCESS ->
+           GREEN on ci / PASS on guard; PENDING, ambiguous PASS+FAIL prose
+           and anything unmatched stays explicit), and a status "duplicate"
+           WITH an earlier same-id twin closes as superseded-by-earliest
+           (--apply only; one audit event quotes the preserved text);
+           a "duplicate" with no earlier twin is refused. --decide alone
+           never writes; only --decide --apply does.
+  normalize-statuses [--apply] [--dry-run] [--json] [-C dir]
+           report status aliases and unknown/missing values on ONE resolved board;
+           dry-run is the default and never writes; --apply atomically canonicalizes
+           known aliases only, while unknown/missing statuses remain refused.
+  normalize-board [--apply] [--repair-events] [--json]
+           report (and with --apply fix) drifted row SHAPES on ONE board —
+           the board-wide twin of 'update --normalize': renames known key
+           aliases to their canonical keys, converts string depends_on
+
+           values to arrays where the conversion is unambiguous ("[]" and
+           "" -> [], a JSON array string -> the array, one bare id ->
+           [id]), and canonicalizes alias statuses (open -> pending). Rows
+           needing a human decision are REFUSED and reported: an alias over
+           a key the row already carries, an unconvertible depends_on shape
+           (number/object/malformed), a status that is absent/null/unknown.
+           Rows without created_at are counted and reported — never
+           fabricated. DRY-RUN by default: stages the would-be bytes at
+           <boarddir>/tasks.normalized.jsonl for review; --apply rewrites
+           tasks.jsonl in ONE guarded atomic pass (all repairs or nothing).
+
+  doctor
+  evidence baseline --record   record completion debt and enable FAIL-on-new-debt
+  version [--json]
+  stats   [--json] [--all] [--skip-bad-lines]
+  initiatives [--json] [--status S] [--skip-bad-lines] [--umbrella] [-C dir]
+          per-initiative rollup: total/actionable/deferred + by-status counts.
+          --umbrella (BT-093) aggregates over the umbrella view instead of one
+          board: the repo's own board plus every child board under
+          .coding-hermes/links/, each bucket carrying the per-repo breakdown
+          (REPOS column / JSON repos[].repo). A child board that fails to
+          read is reported as an ERROR finding and its rows are ABSENT from
+          the totals; the command still exits 1 — degraded totals never read
+          as clean success. --skip-bad-lines arms the tolerant read on every
+          board in the view.
+  render  [-C dir] [-o out.html] [--tz Zone] [--json out.json] [--skip-bad-lines]
+  import  <export.json> [--dry-run] [--renumber]
+  serve   [-C dir] [--addr 127.0.0.1:8787]
+  install [-C repo] [--hook-path P] [--timeout S] [--dry-run]
+          [--fleet PAT] [--fleet-root DIR] [--lint-mode enforce|warn]
+          install the board-lint pre-commit hook; --fleet rolls out the same
+          hook across every git repo under --fleet-root (default ~) matching
+          the comma-separated glob-or-path list PAT, one outcome line per
+          repo (installed / already present / skipped-no-board /
+          skipped-no-binary / skipped / FAILED + why); a worktree checkout
+          (.git is a file) is skipped — its hook lives in the main checkout;
+          --lint-mode sets the reject-arm behavior on a boardctl validate
+          failure: enforce (default) blocks the commit, warn prints the
+          same evidence behind a WARN-ONLY banner and allows it (a
+          re-install flips the mode in place; --fleet carries the mode
+          into every hook it writes)
+  hook    install|uninstall|doctor|dispatch|flush
+          install --hook <post-commit|post-merge> --crier-url URL --secret-file PATH
+          [--source-id ID] [--self BIN] [--hook-path P] [--dry-run];
+          uninstall --hook <post-commit|post-merge> [--hook-path P];
+          doctor [--probe-timeout 2s];
+          dispatch --hook <post-commit|post-merge> [--crier-url URL] [--secret-file PATH]
+          [--source-id ID] [--batch-cap N] [--budget 10s] [--dry-run];
+          flush [--dry-run]
+          git-hook intake for the crier pipeline (BOARDCTL-HOOK-001). install
+          appends a delimited managed block to .git/hooks/<hook> (never
+          replacing a sibling body); uninstall removes ONLY that block and
+          restores the pre-install bytes exactly. dispatch diffs HEAD^..HEAD
+          (post-commit) or ORIG_HEAD..HEAD (post-merge), and POSTs each newly
+          added/seen pending row to <crier-url>/ingress/webhooks/<source-id>
+          signed with X-Crier-Timestamp + sha256=HMAC(secret, timestamp.body)
+          and Idempotency-Key boardctl:<row-id>:<content-hash> (the hash
+          excludes the row id). It NEVER blocks the commit: every failure exits
+          0, undelivered rows spool beside the board and, after 3 attempts,
+          become an operator-visible dead-letter record. doctor names every
+          failing condition (exit 1); flush drains the spool on demand.
+  umbrella [--list|--stats|--validate] [--status s1,s2] [--json] [--strict]
+           [--skip-bad-lines] [-C dir]
+          read-only unified view over this repo and every child board
+          symlinked under .coding-hermes/links/ (one symlink per child
+          repo, named after the repo, aimed at <child>/.coding-hermes).
+          --status filters the --list task table (comma-separated
+          statuses; aliases like done/todo normalize).
+          Tasks keep repo provenance; ids are repo-qualified (<repo>/<id>),
+          colliding ids stay distinct, and cross-board depends_on refs
+          resolve only when unambiguous (AMBIGUOUS is reported, never
+          guessed). Broken/looping/out-of-repo links are findings (exit 1),
+          never followed. NEVER writes — writes stay single-repo via -C.
+          Line-level reads: by default the FIRST unparseable line in any
+          board aborts the whole view (exit 1, no partial output);
+          --skip-bad-lines degrades instead — every parseable row from
+          every healthy board is still counted/listed, each unparseable
+          line is reported on stderr as a SKIPPED-LINES block naming its
+          board and file:line, and the command exits 1
+
+--skip-bad-lines (list/show/stats/validate/render/umbrella): read the board
+tolerantly, keeping every line that parses; unparseable lines are reported on
+stderr as a SKIPPED-LINES evidence block and the command exits 1 even though it
+produced its normal output. Without the flag the first unparseable line aborts.
+For umbrella the block names each skipped line's board + file:line and the
+parseable rows of every healthy child board are still counted/listed.
+validate --repair: salvage every parseable row into <boarddir>/tasks.rewritten.jsonl
+(manual review file — tasks.jsonl is never overwritten).
+validate --strict-keys: treat BT-056 key-uniformity drift as an error (exit 1).
+validate --fail-on dangling-dep: treat a dangling depends_on reference (a
+warning by default) as a failure (exit 1). The pre-commit hook installed by
+'boardctl install' passes this flag; plain validate stays exit 0.
+Every validate run prints the census line "key uniformity: N/M rows carry only
+canon keys" — quote it as evidence of zero drift.
+
+-C resolves the board dir: a repo root (looks for .coding-hermes/board),
+.coding-hermes, or the board dir itself. Defaults to the current directory.
+wrote /tmp/TestImportDryRunByteIdentityAllFiles2550804469/002/export.json (board-report/v1 payload)
+wrote /tmp/TestImportDryRunByteIdentityAllFiles2550804469/003/r.html (70134 bytes, 1 board(s))
+wrote /tmp/TestImportPlanSummaryLineFormat2438813759/002/export.json (board-report/v1 payload)
+wrote /tmp/TestImportPlanSummaryLineFormat2438813759/003/r.html (70134 bytes, 1 board(s))
+wrote /tmp/TestImportDryRunUnifiedDiff709668131/002/export.json (board-report/v1 payload)
+wrote /tmp/TestImportDryRunUnifiedDiff709668131/003/r.html (70275 bytes, 1 board(s))
+created task REF-1 (appended to /tmp/TestCmdCreateAndListByInitiativeRefs1934009597/001/.coding-hermes/board/tasks.jsonl)
+updated task REF-1: initiative_refs, updated_at
+created task INIT-1 (appended to /tmp/TestCmdCreateAndListByInitiative385316527/001/.coding-hermes/board/tasks.jsonl)
+created task INIT-2 (appended to /tmp/TestCmdCreateAndListByInitiative385316527/001/.coding-hermes/board/tasks.jsonl)
+created task INIT-3 (appended to /tmp/TestCmdCreateAndListByInitiative385316527/001/.coding-hermes/board/tasks.jsonl)
+boardctl: create --initiative: initiative "Lane Hooks" is not a slug: use lowercase letters, digits and single hyphens, starting and ending with a letter or digit — did you mean "lane-hooks"?
+boardctl: create --initiative: initiative "lane_hooks" is not a slug: use lowercase letters, digits and single hyphens, starting and ending with a letter or digit — did you mean "lane-hooks"?
+boardctl: create --initiative: initiative "Lane-Hooks" is not a slug: use lowercase letters, digits and single hyphens, starting and ending with a letter or digit — did you mean "lane-hooks"?
+boardctl: create --initiative: initiative "-lane" is not a slug: use lowercase letters, digits and single hyphens, starting and ending with a letter or digit — did you mean "lane"?
+boardctl: create --initiative: initiative "lane-" is not a slug: use lowercase letters, digits and single hyphens, starting and ending with a letter or digit — did you mean "lane"?
+created task UPD-1 (appended to /tmp/TestCmdUpdateSetsAndClearsInitiative3130561242/001/.coding-hermes/board/tasks.jsonl)
+updated task UPD-1: initiative, updated_at
+updated task UPD-1: initiative, updated_at
+boardctl: update: --initiative and --clear-initiative are mutually exclusive
+created task ROLL-1 (appended to /tmp/TestCmdInitiativesRollsUpAndFilters3217663369/001/.coding-hermes/board/tasks.jsonl)
+created task ROLL-2 (appended to /tmp/TestCmdInitiativesRollsUpAndFilters3217663369/001/.coding-hermes/board/tasks.jsonl)
+created task ROLL-3 (appended to /tmp/TestCmdInitiativesRollsUpAndFilters3217663369/001/.coding-hermes/board/tasks.jsonl)
+created task COV-1 (appended to /tmp/TestInitiativesCommandCases1357315655/001/.coding-hermes/board/tasks.jsonl)
+created task COV-2 (appended to /tmp/TestInitiativesCommandCases1357315655/001/.coding-hermes/board/tasks.jsonl)
+updated task COV-2: status, updated_at
+flag provided but not defined: -not-a-flag
+boardctl initiatives [--umbrella] [--json] [--status S] [--skip-bad-lines] [-C dir]
+initialized board at /tmp/TestCmdInitThenCreateSmoke3932946091/001/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+initialized board at /tmp/TestCmdExitCodes3013605817/001/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+boardctl: no JSONL foreman board found: /tmp/TestCmdExitCodes3013605817/002 (looked for tasks.jsonl+events.jsonl in /tmp/TestCmdExitCodes3013605817/002, /tmp/TestCmdExitCodes3013605817/002/.coding-hermes, /tmp/TestCmdExitCodes3013605817/002/.coding-hermes/board)
+hint: pass a repo root (-C <repo>), a .coding-hermes dir, or a board dir containing tasks.jsonl+events.jsonl
+boardctl: no JSONL foreman board found: /tmp/TestCmdExitCodes3013605817/003 (looked for tasks.jsonl+events.jsonl in /tmp/TestCmdExitCodes3013605817/003, /tmp/TestCmdExitCodes3013605817/003/.coding-hermes, /tmp/TestCmdExitCodes3013605817/003/.coding-hermes/board)
+hint: pass a repo root (-C <repo>), a .coding-hermes dir, or a board dir containing tasks.jsonl+events.jsonl
+boardctl: unknown command "nope"
+
+boardctl — manage coding-hermes JSONL foreman boards
+
+usage:
+  boardctl [-C <repo-or-board-dir>] <command> [flags]
+
+commands:
+  init    [-C dir] [--project P] [--namespace NS]   bootstrap a fresh board
+  types   [-C dir] [--json] [--doctor]   show declared ticket types, templates and metadata schema
+  list    [--status S] [--priority P] [--initiative SLUG] [--initiative-ref-repo REPO] [--actionable] [--json] [--all] [--skip-bad-lines]
+  show    <id> [--events]
+  next-id --family CF [--width N] [--json]   (prints the next free id; read-only)
+  next    [-C dir]   (prints the highest-priority dispatchable row; read-only)
+  ready   [-C dir] [--initiative SLUG] [--json] [--blocked] [--skip-bad-lines]
+  direction [-C dir] [--json] [--skip-bad-lines]
+  create  --id ID --title T [--type SLUG] [--meta k=v]... [--priority P] [--complexity N] [--depends-on a,b]
+          [--reasoning R] [--capability-tags a,b] [--initiative-ref REPO:PATH#ANCHOR]... [--status pending] [--force]
+          [--acceptance-criteria TEXT] [--evidence-run-id RUN] [--evidence-fingerprint FP] [--evidence-artifact PATH]... [--worktree PATH] [--branch NAME]
+          [--session ID]... [--pull-request PR]... [--assoc-branch B]... [--assoc-worktree PATH]... [--deferred] [--defer-reason R] [--defer-review-by DATE]   (a re-detected finding is REFUSED with exit 2)
+  update  <id> --status complete [--title T] [--priority P1] [--worker-status S]
+          [--commit-hash SHA] [--record-debt] [--guard PASS|FAIL|SKIP] [--ci GREEN|RED|SKIP]
+          [--repoint-commit SHA]  (re-judge re-point: replace a COMPLETED row's commit_hash;
+          refused on non-complete rows; appends a disclosure note; emits no event)
+          [--summary S] [--note S (appends)] [--blocked-reason R] [--completed-at TS]
+          [--replace] [--worktree PATH] [--branch NAME] [--session ID]...
+          [--acceptance-criteria TEXT]
+          [--pull-request PR]... [--assoc-branch B]... [--assoc-worktree PATH]...
+          (repeatable; each merges one element into its pull_requests/
+          branches/worktrees dimension — existing elements, the other
+          dimensions, and the singular worktree/branch fields survive)
+          [--evidence-run-id RUN] [--evidence-fingerprint FP] [--evidence-artifact PATH]... [--deferred true|false] [--defer-reason R] [--defer-review-by DATE] [--normalize] [--force]
+          [--initiative SLUG | --clear-initiative] [--initiative-ref REPO:PATH#ANCHOR]... [--clear-initiative-refs]
+          (--initiative scopes the row into a programme and prints/rolls up under
+          'initiatives'; --clear-initiative REMOVES the key, leaving no empty
+          string to filter on. Together they are a usage error, not a precedence
+          rule. Comparison on read is case-insensitive; writes store lowercase.)
+          (--status complete REQUIRES --evidence-run-id: a completion without a
+          bound run is REFUSED — TR-251; doctor reports the historic debt as
+          verified_complete_share)
+  event   --type task_created|task_dispatched|task_completed|audit|...
+          [--task-id ID] [--actor foreman] [--detail @file | --detail-text '...']
+          [--tick N] [--no-tick-write]
+  header  [--json] [--set-ticks-total N] [--set-ticks-idle N] [--set-last-commit SHA] [--set-last-tick TIMESTAMP]
+  validate [--skip-bad-lines] [--repair] [--strict-keys] [--fail-on dangling-dep]
+  sweep-status [--apply] [--decide] [--json] [--skip-bad-lines]
+           report (and with --apply fix) off-vocabulary task statuses on ONE
+           board: known read aliases are normalized to their canonical form;
+           unknown statuses (duplicate, parked, ...) are NEVER guessed — they
+           are reported with the explicit decision needed. --decide adds the
+           machine-checkable decisions: off-vocab guard/ci prose maps by rule
+           (first token PASS|OK->PASS, FAIL|ERROR->FAIL, GREEN->GREEN,
+           RED->RED; standalone SKIP or N/A -> SKIP; standalone SUCCESS ->
+           GREEN on ci / PASS on guard; PENDING, ambiguous PASS+FAIL prose
+           and anything unmatched stays explicit), and a status "duplicate"
+           WITH an earlier same-id twin closes as superseded-by-earliest
+           (--apply only; one audit event quotes the preserved text);
+           a "duplicate" with no earlier twin is refused. --decide alone
+           never writes; only --decide --apply does.
+  normalize-statuses [--apply] [--dry-run] [--json] [-C dir]
+           report status aliases and unknown/missing values on ONE resolved board;
+           dry-run is the default and never writes; --apply atomically canonicalizes
+           known aliases only, while unknown/missing statuses remain refused.
+  normalize-board [--apply] [--repair-events] [--json]
+           report (and with --apply fix) drifted row SHAPES on ONE board —
+           the board-wide twin of 'update --normalize': renames known key
+           aliases to their canonical keys, converts string depends_on
+
+           values to arrays where the conversion is unambiguous ("[]" and
+           "" -> [], a JSON array string -> the array, one bare id ->
+           [id]), and canonicalizes alias statuses (open -> pending). Rows
+           needing a human decision are REFUSED and reported: an alias over
+           a key the row already carries, an unconvertible depends_on shape
+           (number/object/malformed), a status that is absent/null/unknown.
+           Rows without created_at are counted and reported — never
+           fabricated. DRY-RUN by default: stages the would-be bytes at
+           <boarddir>/tasks.normalized.jsonl for review; --apply rewrites
+           tasks.jsonl in ONE guarded atomic pass (all repairs or nothing).
+
+  doctor
+  evidence baseline --record   record completion debt and enable FAIL-on-new-debt
+  version [--json]
+  stats   [--json] [--all] [--skip-bad-lines]
+  initiatives [--json] [--status S] [--skip-bad-lines] [--umbrella] [-C dir]
+          per-initiative rollup: total/actionable/deferred + by-status counts.
+          --umbrella (BT-093) aggregates over the umbrella view instead of one
+          board: the repo's own board plus every child board under
+          .coding-hermes/links/, each bucket carrying the per-repo breakdown
+          (REPOS column / JSON repos[].repo). A child board that fails to
+          read is reported as an ERROR finding and its rows are ABSENT from
+          the totals; the command still exits 1 — degraded totals never read
+          as clean success. --skip-bad-lines arms the tolerant read on every
+          board in the view.
+  render  [-C dir] [-o out.html] [--tz Zone] [--json out.json] [--skip-bad-lines]
+  import  <export.json> [--dry-run] [--renumber]
+  serve   [-C dir] [--addr 127.0.0.1:8787]
+  install [-C repo] [--hook-path P] [--timeout S] [--dry-run]
+          [--fleet PAT] [--fleet-root DIR] [--lint-mode enforce|warn]
+          install the board-lint pre-commit hook; --fleet rolls out the same
+          hook across every git repo under --fleet-root (default ~) matching
+          the comma-separated glob-or-path list PAT, one outcome line per
+          repo (installed / already present / skipped-no-board /
+          skipped-no-binary / skipped / FAILED + why); a worktree checkout
+          (.git is a file) is skipped — its hook lives in the main checkout;
+          --lint-mode sets the reject-arm behavior on a boardctl validate
+          failure: enforce (default) blocks the commit, warn prints the
+          same evidence behind a WARN-ONLY banner and allows it (a
+          re-install flips the mode in place; --fleet carries the mode
+          into every hook it writes)
+  hook    install|uninstall|doctor|dispatch|flush
+          install --hook <post-commit|post-merge> --crier-url URL --secret-file PATH
+          [--source-id ID] [--self BIN] [--hook-path P] [--dry-run];
+          uninstall --hook <post-commit|post-merge> [--hook-path P];
+          doctor [--probe-timeout 2s];
+          dispatch --hook <post-commit|post-merge> [--crier-url URL] [--secret-file PATH]
+          [--source-id ID] [--batch-cap N] [--budget 10s] [--dry-run];
+          flush [--dry-run]
+          git-hook intake for the crier pipeline (BOARDCTL-HOOK-001). install
+          appends a delimited managed block to .git/hooks/<hook> (never
+          replacing a sibling body); uninstall removes ONLY that block and
+          restores the pre-install bytes exactly. dispatch diffs HEAD^..HEAD
+          (post-commit) or ORIG_HEAD..HEAD (post-merge), and POSTs each newly
+          added/seen pending row to <crier-url>/ingress/webhooks/<source-id>
+          signed with X-Crier-Timestamp + sha256=HMAC(secret, timestamp.body)
+          and Idempotency-Key boardctl:<row-id>:<content-hash> (the hash
+          excludes the row id). It NEVER blocks the commit: every failure exits
+          0, undelivered rows spool beside the board and, after 3 attempts,
+          become an operator-visible dead-letter record. doctor names every
+          failing condition (exit 1); flush drains the spool on demand.
+  umbrella [--list|--stats|--validate] [--status s1,s2] [--json] [--strict]
+           [--skip-bad-lines] [-C dir]
+          read-only unified view over this repo and every child board
+          symlinked under .coding-hermes/links/ (one symlink per child
+          repo, named after the repo, aimed at <child>/.coding-hermes).
+          --status filters the --list task table (comma-separated
+          statuses; aliases like done/todo normalize).
+          Tasks keep repo provenance; ids are repo-qualified (<repo>/<id>),
+          colliding ids stay distinct, and cross-board depends_on refs
+          resolve only when unambiguous (AMBIGUOUS is reported, never
+          guessed). Broken/looping/out-of-repo links are findings (exit 1),
+          never followed. NEVER writes — writes stay single-repo via -C.
+          Line-level reads: by default the FIRST unparseable line in any
+          board aborts the whole view (exit 1, no partial output);
+          --skip-bad-lines degrades instead — every parseable row from
+          every healthy board is still counted/listed, each unparseable
+          line is reported on stderr as a SKIPPED-LINES block naming its
+          board and file:line, and the command exits 1
+
+--skip-bad-lines (list/show/stats/validate/render/umbrella): read the board
+tolerantly, keeping every line that parses; unparseable lines are reported on
+stderr as a SKIPPED-LINES evidence block and the command exits 1 even though it
+produced its normal output. Without the flag the first unparseable line aborts.
+For umbrella the block names each skipped line's board + file:line and the
+parseable rows of every healthy child board are still counted/listed.
+validate --repair: salvage every parseable row into <boarddir>/tasks.rewritten.jsonl
+(manual review file — tasks.jsonl is never overwritten).
+validate --strict-keys: treat BT-056 key-uniformity drift as an error (exit 1).
+validate --fail-on dangling-dep: treat a dangling depends_on reference (a
+warning by default) as a failure (exit 1). The pre-commit hook installed by
+'boardctl install' passes this flag; plain validate stays exit 0.
+Every validate run prints the census line "key uniformity: N/M rows carry only
+canon keys" — quote it as evidence of zero drift.
+
+-C resolves the board dir: a repo root (looks for .coding-hermes/board),
+.coding-hermes, or the board dir itself. Defaults to the current directory.
+initialized board at /tmp/TestCmdInitThenStatsViaCodingHermesDir3115990788/001/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+created task NEW-1 (appended to /tmp/TestCmdTopologyBFullWorkflow3199338838/001/.coding-hermes/board/tasks.jsonl)
+event id 3 appended to /tmp/TestCmdTopologyBFullWorkflow3199338838/001/.coding-hermes/board/events.jsonl
+boardctl: WARN completion debt for "NEW-1" (aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa): repository unavailable; commit product paths could not be measured; use a real commit, bind an evidence run, or deliberately record this id with --record-debt
+updated task NEW-1: status, commit_hash, detail, updated_at
+header updated (line 1 of tasks.jsonl): ticks_total, updated_at
+header updated (line 1 of tasks.jsonl): last_commit, updated_at
+boardctl: validation failed
+boardctl: doctor found errors
+initialized board at /tmp/TestCmdEventTickBumpsTicksTotalDoctorPasses144350705/001/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+boardctl: notice: rewriting /tmp/TestCmdEventTickBumpsTicksTotalDoctorPasses144350705/001/.coding-hermes/board/board.jsonl ticks_total 0 -> 1
+event id 1 appended to /tmp/TestCmdEventTickBumpsTicksTotalDoctorPasses144350705/001/.coding-hermes/board/events.jsonl
+initialized board at /tmp/TestCmdEventWithoutTickLeavesTicksTotalStale623638479/001/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+event id 1 appended to /tmp/TestCmdEventWithoutTickLeavesTicksTotalStale623638479/001/.coding-hermes/board/events.jsonl
+initialized board at /tmp/TestCmdIDFormatEnforcement1252093643/001/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+boardctl: task id "bad id!" does not match the fleet id format ^[A-Z][A-Z0-9]+(-[A-Z0-9]+)+$ (uppercase PREFIX-SEGMENT ids like QA-BOARDCTL-001 or BT-023; pass --force to write it anyway)
+created task bad id! (appended to /tmp/TestCmdIDFormatEnforcement1252093643/001/.coding-hermes/board/tasks.jsonl)
+boardctl: task id "bad id!" does not match the fleet id format ^[A-Z][A-Z0-9]+(-[A-Z0-9]+)+$ (uppercase PREFIX-SEGMENT ids like QA-BOARDCTL-001 or BT-023; pass --force to write it anyway)
+updated task bad id!: status, updated_at
+no dispatchable work: all complete
+no dispatchable work: all complete
+boardctl: CF-010 is the next free id after 3 existing CF row(s) (max 9); create refuses a duplicate, so a lost race is a retry, not a second row
+boardctl: BT-0043 is the next free id after 2 existing BT row(s) (max 42); create refuses a duplicate, so a lost race is a retry, not a second row
+boardctl: CF-009 is the next free id after 2 existing CF row(s) (max 8); create refuses a duplicate, so a lost race is a retry, not a second row
+initialized board at /tmp/TestQACorruptiontasks_jsonl_truncated_row4252632557/001/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+created task QA-CORRUPT-1 (appended to /tmp/TestQACorruptiontasks_jsonl_truncated_row4252632557/001/.coding-hermes/board/tasks.jsonl)
+event id 2 appended to /tmp/TestQACorruptiontasks_jsonl_truncated_row4252632557/001/.coding-hermes/board/events.jsonl
+initialized board at /tmp/TestQACorruptionevents_jsonl_truncated_row2185054415/001/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+created task QA-CORRUPT-1 (appended to /tmp/TestQACorruptionevents_jsonl_truncated_row2185054415/001/.coding-hermes/board/tasks.jsonl)
+event id 2 appended to /tmp/TestQACorruptionevents_jsonl_truncated_row2185054415/001/.coding-hermes/board/events.jsonl
+initialized board at /tmp/TestQACorruptionheader_board_jsonl_truncated_row298400921/001/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+created task QA-CORRUPT-1 (appended to /tmp/TestQACorruptionheader_board_jsonl_truncated_row298400921/001/.coding-hermes/board/tasks.jsonl)
+event id 2 appended to /tmp/TestQACorruptionheader_board_jsonl_truncated_row298400921/001/.coding-hermes/board/events.jsonl
+initialized board at /tmp/TestQACorruptionfixtures_jsonl_truncated_row337878722/001/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+created task QA-CORRUPT-1 (appended to /tmp/TestQACorruptionfixtures_jsonl_truncated_row337878722/001/.coding-hermes/board/tasks.jsonl)
+event id 2 appended to /tmp/TestQACorruptionfixtures_jsonl_truncated_row337878722/001/.coding-hermes/board/events.jsonl
+initialized board at /tmp/TestQACorruptionFixturesDetectedViaReader3185963893/001/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+created task QA-CORRUPT-1 (appended to /tmp/TestQACorruptionFixturesDetectedViaReader3185963893/001/.coding-hermes/board/tasks.jsonl)
+event id 2 appended to /tmp/TestQACorruptionFixturesDetectedViaReader3185963893/001/.coding-hermes/board/events.jsonl
+initialized board at /tmp/TestQACorruptionCleanBaseline3057991989/001/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+created task QA-CORRUPT-1 (appended to /tmp/TestQACorruptionCleanBaseline3057991989/001/.coding-hermes/board/tasks.jsonl)
+event id 2 appended to /tmp/TestQACorruptionCleanBaseline3057991989/001/.coding-hermes/board/events.jsonl
+initialized board at /tmp/TestQACorruptionNoWriteAssertionDetectsWrites2120131144/001/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+created task QA-CORRUPT-1 (appended to /tmp/TestQACorruptionNoWriteAssertionDetectsWrites2120131144/001/.coding-hermes/board/tasks.jsonl)
+event id 2 appended to /tmp/TestQACorruptionNoWriteAssertionDetectsWrites2120131144/001/.coding-hermes/board/events.jsonl
+wrote /tmp/TestCmdRenderWritesFileAndJSON2100878775/003/r.json (board-report/v1 payload)
+wrote /tmp/TestCmdRenderWritesFileAndJSON2100878775/002/r.html (69856 bytes, 1 board(s))
+wrote report to stdout (69883 bytes)
+boardctl: no JSONL foreman board found: /tmp/TestCmdRenderBoardNotFoundExit21323613299/001 (looked for tasks.jsonl+events.jsonl in /tmp/TestCmdRenderBoardNotFoundExit21323613299/001, /tmp/TestCmdRenderBoardNotFoundExit21323613299/001/.coding-hermes, /tmp/TestCmdRenderBoardNotFoundExit21323613299/001/.coding-hermes/board)
+hint: pass a repo root (-C <repo>), a .coding-hermes dir, or a board dir containing tasks.jsonl+events.jsonl
+boardctl: --tz "Not/AZone": unknown time zone Not/AZone
+boardctl: render takes no positional args (got "extra")
+flag provided but not defined: -nope
+boardctl render [-C dir] [-o out.html] [--tz Zone] [--json out.json] [--skip-bad-lines]
+boardctl: flag provided but not defined: -nope
+boardctl: unknown command "renderx"
+
+boardctl — manage coding-hermes JSONL foreman boards
+
+usage:
+  boardctl [-C <repo-or-board-dir>] <command> [flags]
+
+commands:
+  init    [-C dir] [--project P] [--namespace NS]   bootstrap a fresh board
+  types   [-C dir] [--json] [--doctor]   show declared ticket types, templates and metadata schema
+  list    [--status S] [--priority P] [--initiative SLUG] [--initiative-ref-repo REPO] [--actionable] [--json] [--all] [--skip-bad-lines]
+  show    <id> [--events]
+  next-id --family CF [--width N] [--json]   (prints the next free id; read-only)
+  next    [-C dir]   (prints the highest-priority dispatchable row; read-only)
+  ready   [-C dir] [--initiative SLUG] [--json] [--blocked] [--skip-bad-lines]
+  direction [-C dir] [--json] [--skip-bad-lines]
+  create  --id ID --title T [--type SLUG] [--meta k=v]... [--priority P] [--complexity N] [--depends-on a,b]
+          [--reasoning R] [--capability-tags a,b] [--initiative-ref REPO:PATH#ANCHOR]... [--status pending] [--force]
+          [--acceptance-criteria TEXT] [--evidence-run-id RUN] [--evidence-fingerprint FP] [--evidence-artifact PATH]... [--worktree PATH] [--branch NAME]
+          [--session ID]... [--pull-request PR]... [--assoc-branch B]... [--assoc-worktree PATH]... [--deferred] [--defer-reason R] [--defer-review-by DATE]   (a re-detected finding is REFUSED with exit 2)
+  update  <id> --status complete [--title T] [--priority P1] [--worker-status S]
+          [--commit-hash SHA] [--record-debt] [--guard PASS|FAIL|SKIP] [--ci GREEN|RED|SKIP]
+          [--repoint-commit SHA]  (re-judge re-point: replace a COMPLETED row's commit_hash;
+          refused on non-complete rows; appends a disclosure note; emits no event)
+          [--summary S] [--note S (appends)] [--blocked-reason R] [--completed-at TS]
+          [--replace] [--worktree PATH] [--branch NAME] [--session ID]...
+          [--acceptance-criteria TEXT]
+          [--pull-request PR]... [--assoc-branch B]... [--assoc-worktree PATH]...
+          (repeatable; each merges one element into its pull_requests/
+          branches/worktrees dimension — existing elements, the other
+          dimensions, and the singular worktree/branch fields survive)
+          [--evidence-run-id RUN] [--evidence-fingerprint FP] [--evidence-artifact PATH]... [--deferred true|false] [--defer-reason R] [--defer-review-by DATE] [--normalize] [--force]
+          [--initiative SLUG | --clear-initiative] [--initiative-ref REPO:PATH#ANCHOR]... [--clear-initiative-refs]
+          (--initiative scopes the row into a programme and prints/rolls up under
+          'initiatives'; --clear-initiative REMOVES the key, leaving no empty
+          string to filter on. Together they are a usage error, not a precedence
+          rule. Comparison on read is case-insensitive; writes store lowercase.)
+          (--status complete REQUIRES --evidence-run-id: a completion without a
+          bound run is REFUSED — TR-251; doctor reports the historic debt as
+          verified_complete_share)
+  event   --type task_created|task_dispatched|task_completed|audit|...
+          [--task-id ID] [--actor foreman] [--detail @file | --detail-text '...']
+          [--tick N] [--no-tick-write]
+  header  [--json] [--set-ticks-total N] [--set-ticks-idle N] [--set-last-commit SHA] [--set-last-tick TIMESTAMP]
+  validate [--skip-bad-lines] [--repair] [--strict-keys] [--fail-on dangling-dep]
+  sweep-status [--apply] [--decide] [--json] [--skip-bad-lines]
+           report (and with --apply fix) off-vocabulary task statuses on ONE
+           board: known read aliases are normalized to their canonical form;
+           unknown statuses (duplicate, parked, ...) are NEVER guessed — they
+           are reported with the explicit decision needed. --decide adds the
+           machine-checkable decisions: off-vocab guard/ci prose maps by rule
+           (first token PASS|OK->PASS, FAIL|ERROR->FAIL, GREEN->GREEN,
+           RED->RED; standalone SKIP or N/A -> SKIP; standalone SUCCESS ->
+           GREEN on ci / PASS on guard; PENDING, ambiguous PASS+FAIL prose
+           and anything unmatched stays explicit), and a status "duplicate"
+           WITH an earlier same-id twin closes as superseded-by-earliest
+           (--apply only; one audit event quotes the preserved text);
+           a "duplicate" with no earlier twin is refused. --decide alone
+           never writes; only --decide --apply does.
+  normalize-statuses [--apply] [--dry-run] [--json] [-C dir]
+           report status aliases and unknown/missing values on ONE resolved board;
+           dry-run is the default and never writes; --apply atomically canonicalizes
+           known aliases only, while unknown/missing statuses remain refused.
+  normalize-board [--apply] [--repair-events] [--json]
+           report (and with --apply fix) drifted row SHAPES on ONE board —
+           the board-wide twin of 'update --normalize': renames known key
+           aliases to their canonical keys, converts string depends_on
+
+           values to arrays where the conversion is unambiguous ("[]" and
+           "" -> [], a JSON array string -> the array, one bare id ->
+           [id]), and canonicalizes alias statuses (open -> pending). Rows
+           needing a human decision are REFUSED and reported: an alias over
+           a key the row already carries, an unconvertible depends_on shape
+           (number/object/malformed), a status that is absent/null/unknown.
+           Rows without created_at are counted and reported — never
+           fabricated. DRY-RUN by default: stages the would-be bytes at
+           <boarddir>/tasks.normalized.jsonl for review; --apply rewrites
+           tasks.jsonl in ONE guarded atomic pass (all repairs or nothing).
+
+  doctor
+  evidence baseline --record   record completion debt and enable FAIL-on-new-debt
+  version [--json]
+  stats   [--json] [--all] [--skip-bad-lines]
+  initiatives [--json] [--status S] [--skip-bad-lines] [--umbrella] [-C dir]
+          per-initiative rollup: total/actionable/deferred + by-status counts.
+          --umbrella (BT-093) aggregates over the umbrella view instead of one
+          board: the repo's own board plus every child board under
+          .coding-hermes/links/, each bucket carrying the per-repo breakdown
+          (REPOS column / JSON repos[].repo). A child board that fails to
+          read is reported as an ERROR finding and its rows are ABSENT from
+          the totals; the command still exits 1 — degraded totals never read
+          as clean success. --skip-bad-lines arms the tolerant read on every
+          board in the view.
+  render  [-C dir] [-o out.html] [--tz Zone] [--json out.json] [--skip-bad-lines]
+  import  <export.json> [--dry-run] [--renumber]
+  serve   [-C dir] [--addr 127.0.0.1:8787]
+  install [-C repo] [--hook-path P] [--timeout S] [--dry-run]
+          [--fleet PAT] [--fleet-root DIR] [--lint-mode enforce|warn]
+          install the board-lint pre-commit hook; --fleet rolls out the same
+          hook across every git repo under --fleet-root (default ~) matching
+          the comma-separated glob-or-path list PAT, one outcome line per
+          repo (installed / already present / skipped-no-board /
+          skipped-no-binary / skipped / FAILED + why); a worktree checkout
+          (.git is a file) is skipped — its hook lives in the main checkout;
+          --lint-mode sets the reject-arm behavior on a boardctl validate
+          failure: enforce (default) blocks the commit, warn prints the
+          same evidence behind a WARN-ONLY banner and allows it (a
+          re-install flips the mode in place; --fleet carries the mode
+          into every hook it writes)
+  hook    install|uninstall|doctor|dispatch|flush
+          install --hook <post-commit|post-merge> --crier-url URL --secret-file PATH
+          [--source-id ID] [--self BIN] [--hook-path P] [--dry-run];
+          uninstall --hook <post-commit|post-merge> [--hook-path P];
+          doctor [--probe-timeout 2s];
+          dispatch --hook <post-commit|post-merge> [--crier-url URL] [--secret-file PATH]
+          [--source-id ID] [--batch-cap N] [--budget 10s] [--dry-run];
+          flush [--dry-run]
+          git-hook intake for the crier pipeline (BOARDCTL-HOOK-001). install
+          appends a delimited managed block to .git/hooks/<hook> (never
+          replacing a sibling body); uninstall removes ONLY that block and
+          restores the pre-install bytes exactly. dispatch diffs HEAD^..HEAD
+          (post-commit) or ORIG_HEAD..HEAD (post-merge), and POSTs each newly
+          added/seen pending row to <crier-url>/ingress/webhooks/<source-id>
+          signed with X-Crier-Timestamp + sha256=HMAC(secret, timestamp.body)
+          and Idempotency-Key boardctl:<row-id>:<content-hash> (the hash
+          excludes the row id). It NEVER blocks the commit: every failure exits
+          0, undelivered rows spool beside the board and, after 3 attempts,
+          become an operator-visible dead-letter record. doctor names every
+          failing condition (exit 1); flush drains the spool on demand.
+  umbrella [--list|--stats|--validate] [--status s1,s2] [--json] [--strict]
+           [--skip-bad-lines] [-C dir]
+          read-only unified view over this repo and every child board
+          symlinked under .coding-hermes/links/ (one symlink per child
+          repo, named after the repo, aimed at <child>/.coding-hermes).
+          --status filters the --list task table (comma-separated
+          statuses; aliases like done/todo normalize).
+          Tasks keep repo provenance; ids are repo-qualified (<repo>/<id>),
+          colliding ids stay distinct, and cross-board depends_on refs
+          resolve only when unambiguous (AMBIGUOUS is reported, never
+          guessed). Broken/looping/out-of-repo links are findings (exit 1),
+          never followed. NEVER writes — writes stay single-repo via -C.
+          Line-level reads: by default the FIRST unparseable line in any
+          board aborts the whole view (exit 1, no partial output);
+          --skip-bad-lines degrades instead — every parseable row from
+          every healthy board is still counted/listed, each unparseable
+          line is reported on stderr as a SKIPPED-LINES block naming its
+          board and file:line, and the command exits 1
+
+--skip-bad-lines (list/show/stats/validate/render/umbrella): read the board
+tolerantly, keeping every line that parses; unparseable lines are reported on
+stderr as a SKIPPED-LINES evidence block and the command exits 1 even though it
+produced its normal output. Without the flag the first unparseable line aborts.
+For umbrella the block names each skipped line's board + file:line and the
+parseable rows of every healthy child board are still counted/listed.
+validate --repair: salvage every parseable row into <boarddir>/tasks.rewritten.jsonl
+(manual review file — tasks.jsonl is never overwritten).
+validate --strict-keys: treat BT-056 key-uniformity drift as an error (exit 1).
+validate --fail-on dangling-dep: treat a dangling depends_on reference (a
+warning by default) as a failure (exit 1). The pre-commit hook installed by
+'boardctl install' passes this flag; plain validate stays exit 0.
+Every validate run prints the census line "key uniformity: N/M rows carry only
+canon keys" — quote it as evidence of zero drift.
+
+-C resolves the board dir: a repo root (looks for .coding-hermes/board),
+.coding-hermes, or the board dir itself. Defaults to the current directory.
+boardctl: no JSONL foreman board found: /tmp/TestCmdRenderUsageErrorExit22354095051/002 (looked for tasks.jsonl+events.jsonl in /tmp/TestCmdRenderUsageErrorExit22354095051/002, /tmp/TestCmdRenderUsageErrorExit22354095051/002/.coding-hermes, /tmp/TestCmdRenderUsageErrorExit22354095051/002/.coding-hermes/board)
+hint: pass a repo root (-C <repo>), a .coding-hermes dir, or a board dir containing tasks.jsonl+events.jsonl
+wrote /tmp/TestCmdRenderNeverMutatesBoard771538838/003/r.json (board-report/v1 payload)
+wrote /tmp/TestCmdRenderNeverMutatesBoard771538838/002/r.html (69883 bytes, 1 board(s))
+wrote /tmp/TestCmdRenderHostileTitleInert3107434530/002/r.html (70019 bytes, 1 board(s))
+wrote /home/bunker-fe272c79/qa-boardctl/cmd/boardctl/board-report.html (1542865 bytes, 1 board(s))
+wrote /home/bunker-fe272c79/qa-boardctl/cmd/boardctl/board-report.html (1542865 bytes, 1 board(s))
+wrote /tmp/TestCmdRenderDeterministicTZ3248796226/002/a.html (69856 bytes, 1 board(s))
+wrote /tmp/TestCmdRenderDeterministicTZ3248796226/003/b.html (69856 bytes, 1 board(s))
+wrote /tmp/TestCmdRenderTornLineTail2431621372/002/r.json (board-report/v1 payload)
+wrote /tmp/TestCmdRenderTornLineTail2431621372/003/r.html (69957 bytes, 1 board(s))
+initialized board at /tmp/TestCmdRenderEmptyBoard3850793099/001/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+wrote /tmp/TestCmdRenderEmptyBoard3850793099/003/r.json (board-report/v1 payload)
+wrote /tmp/TestCmdRenderEmptyBoard3850793099/002/r.html (67191 bytes, 1 board(s))
+wrote /tmp/TestCmdRenderTopologyB3732554070/002/r.json (board-report/v1 payload)
+wrote /tmp/TestCmdRenderTopologyB3732554070/003/r.html (69883 bytes, 1 board(s))
+wrote /tmp/TestRenderBurndownUsesDays2162946185/002/r.html (69883 bytes, 1 board(s))
+initialized board at /tmp/TestEventTickWriteNoticesAndRewrites2685571759/001/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+event id 2 appended to /tmp/TestEventTickWriteNoticesAndRewrites2685571759/001/.coding-hermes/board/events.jsonl
+initialized board at /tmp/TestEventNoTickWriteLeavesBoardUntouched1641358963/001/.coding-hermes/board
+  wrote tasks.jsonl
+  wrote events.jsonl
+  wrote board.jsonl
+  wrote fixtures.jsonl
+next: boardctl create --id TASK-1 --title "First task"
+event id 1 appended to /tmp/TestEventNoTickWriteLeavesBoardUntouched1641358963/001/.coding-hermes/board/events.jsonl
+event id 2 appended to /tmp/TestEventNoTickWriteLeavesBoardUntouched1641358963/001/.coding-hermes/board/events.jsonl
+boardctl: status "duplicate" not in write vocabulary {pending,in_progress,review,blocked,complete,failed}
+boardctl: status "duplicate" not in write vocabulary {pending,in_progress,review,blocked,complete,failed}
+boardctl: status "parked" not in write vocabulary {pending,in_progress,review,blocked,complete,failed}
+boardctl: status "parked" not in write vocabulary {pending,in_progress,review,blocked,complete,failed}
+boardctl: status "todo" not in write vocabulary {blocked,complete,failed,pending,in_progress,review}
+boardctl: status "todo" not in write vocabulary {pending,in_progress,review,blocked,complete,failed}
+boardctl: usage: --addr "0.0.0.0:8787" refuses non-loopback host "0.0.0.0": serve binds 127.0.0.1, localhost or ::1 only (spec 6.1: loopback convenience uploader, no auth, no TLS)
+boardctl: usage: --addr "10.0.0.1:8787" refuses non-loopback host "10.0.0.1": serve binds 127.0.0.1, localhost or ::1 only (spec 6.1: loopback convenience uploader, no auth, no TLS)
+boardctl: usage: --addr "[fe80::1]:8787" refuses non-loopback host "fe80::1": serve binds 127.0.0.1, localhost or ::1 only (spec 6.1: loopback convenience uploader, no auth, no TLS)
+boardctl: usage: --addr "example.com:8787" refuses non-loopback host "example.com": serve binds 127.0.0.1, localhost or ::1 only (spec 6.1: loopback convenience uploader, no auth, no TLS)
+boardctl: WARN completion debt for "TR-950" (): repository unavailable; commit product paths could not be measured; use a real commit, bind an evidence run, or deliberately record this id with --record-debt
+updated task TR-950: status, detail, updated_at
+boardctl: guard "MAYBE" not in vocabulary {PASS,FAIL,SKIP}
+updated task EXIST-1: guard_result
+boardctl: ci "BANANA" not in vocabulary {GREEN,RED,SKIP}
+updated task EXIST-1: ci_result
+created task NEW-1 (appended to /tmp/TestCmdCreateNormalizesPriorityOne4191912913/001/.coding-hermes/board/tasks.jsonl)
+boardctl: priority "banana" not in vocabulary {P0,P1,P2,P3,P4,P5} (bare 0-5 are normalized; use e.g. --priority P1)
+boardctl: depends_on references nonexistent task id(s): GHOST-9 — create aborted (create the dependency task first)
+boardctl: event type "nonsense" not in vocabulary {audit,board_bootstrap,board_init,board_migration,dogfood,e2e_verified,idle,spec_created,task_added,task_completed,task_created,task_dispatched,task_evidence,task_started,task_type_changed,task_updated,task_verified,tick,worker_dispatched} — use one of the enumerated event_type values
+boardctl: notice: rewriting /tmp/TestCmdEventRejectsUnknownType1797818594/001/.coding-hermes/board/board.jsonl ticks_total 1 -> 2
+event id 2 appended to /tmp/TestCmdEventRejectsUnknownType1797818594/001/.coding-hermes/board/events.jsonl
+boardctl: --set-ticks-total: -5 is negative — header counters must be >= 0
+header updated (line 1 of board.jsonl): last_tick, updated_at
+boardctl: status "todo" not in write vocabulary {pending,in_progress,review,blocked,complete,failed}
+boardctl: cannot normalize: status "retired" is not a canonical value or a known read alias — decide the correct status and set it explicitly with --status
+boardctl: --normalize cannot be combined with --status (it already canonicalizes status/guard_result/ci_result)
+FAIL
+FAIL	github.com/coding-hermes/boardctl/cmd/boardctl	11.477s
+ok  	github.com/coding-hermes/boardctl/cmd/covercheck	0.006s
+ok  	github.com/coding-hermes/boardctl/cmd/dedupe-board	0.015s
+ok  	github.com/coding-hermes/boardctl/cmd/gendocs	0.005s
+ok  	github.com/coding-hermes/boardctl/internal/board	5.617s
+ok  	github.com/coding-hermes/boardctl/internal/covercheck	0.006s
+ok  	github.com/coding-hermes/boardctl/internal/depcheck	0.562s
+ok  	github.com/coding-hermes/boardctl/internal/describe	0.005s
+ok  	github.com/coding-hermes/boardctl/internal/fmtcheck	0.440s
+ok  	github.com/coding-hermes/boardctl/internal/freshness	0.741s
+ok  	github.com/coding-hermes/boardctl/internal/render	0.066s
+ok  	github.com/coding-hermes/boardctl/internal/secretscheck	0.004s
+ok  	github.com/coding-hermes/boardctl/internal/speccheck	0.023s
+ok  	github.com/coding-hermes/boardctl/internal/vendorcheck	0.007s
+ok  	github.com/coding-hermes/boardctl/internal/versioncheck	0.011s
+ok  	github.com/coding-hermes/boardctl/internal/vulncheck	0.041s
+ok  	github.com/coding-hermes/boardctl/internal/workflowcheck	0.012s
+FAIL
