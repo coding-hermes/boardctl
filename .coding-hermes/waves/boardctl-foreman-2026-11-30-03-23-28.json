@@ -1,0 +1,30 @@
+{
+  "scheduler_tick_id": "boardctl-foreman-2026-11-30-03-23-28",
+  "created_utc": "2026-11-30T03:40:00Z",
+  "base_sha": "3e5ac50",
+  "wave_budget": 3,
+  "workers": [
+    {
+      "task_id": "DF-BOARDCTL-063",
+      "worktree": "/home/kara/worktrees/boardctl-DF-BOARDCTL-063",
+      "branch": "wt/DF-BOARDCTL-063",
+      "model": "glm-5.3-flash",
+      "provider": "opencode-go-2",
+      "scope": "internal/board/decompose.go untyped-parent metadata: explicit dropped-keys warning + specs/BT-099-subtasks-comments.md §5 and decompose --help amended; bt099 test family (tests-first, red-proof, typed inheritance regression)"
+    },
+    {
+      "task_id": "DF-BOARDCTL-064",
+      "worktree": "/home/kara/worktrees/boardctl-DF-BOARDCTL-064",
+      "branch": "wt/DF-BOARDCTL-064",
+      "model": "glm-5.3-flash",
+      "provider": "opencode-go-2",
+      "scope": "internal/board/write.go createLocked: untyped --meta refuses rc=1 with update's message shape (arm a, pairs with DF-063 warn arm); DF-58 test family (tests-first, red-proof, typed-row regression)"
+    }
+  ],
+  "independence": "no depends_on edges; disjoint files (decompose.go+specs+cmd help vs write.go); separate worktrees at base 3e5ac50",
+  "merge_plan": "serial merge wt/DF-BOARDCTL-063 then wt/DF-BOARDCTL-064 into main, gates re-run per merge",
+  "unfilled_slots": [
+    {"slot": 3, "reason": "no third independent code row dispatchable: QA-BOARDCTL-019 fix surface is the gitreins judge harness (cross-repo, routed); BT-095 is browser-harness code (routed); DF-BOARDCTL-066 external bunker precondition; PERF-002 requires 1-min loadavg < 8, measured 39.39 — void by its own AC if fired now"}
+  ],
+  "plan_review": "plan-unreviewed: two fresh COS reviewer spawns failed with 'Error: Gateway connection failed; no local fallback' at 2026-11-30T03:41Z and 03:44Z (gateway :8642 /health returned ok both times); per foreman skill Step 0.5 fallback the drafted plan executes after one retry, error + times recorded here"
+}
