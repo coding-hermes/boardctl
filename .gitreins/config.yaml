@@ -29,6 +29,11 @@ defaults:
   api_key_env: GITREINS_LLM_API_KEY
   max_iterations: 200
   max_time: "30m"
+  # DF-BOARDCTL-064 (2026-11-30): the tier-2 run for a 164-line diff hit the
+  # 10M default with 0/1 criteria graded (10.6M used over 55.6 iterations) —
+  # a budget cap, not a code failure. Raise to 20M so a single-criterion
+  # verdict can be reached inside max_iterations.
+  max_input_tokens: "20M"
 evaluator:
   model: moonshotai/kimi-k3
   max_iterations: 200
