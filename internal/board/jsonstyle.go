@@ -117,7 +117,7 @@ func ParseRow(line []byte) (*Row, error) {
 	if _, err := dec.Token(); err != nil { // consume closing '}'
 		return nil, err
 	}
-	if err := checkOneValuePerLine(line); err != nil {
+	if err := checkOneValuePerLine(line, dec.InputOffset()); err != nil {
 		return nil, err
 	}
 	if len(r.Keys) == 0 {
@@ -129,33 +129,30 @@ func ParseRow(line []byte) (*Row, error) {
 // checkOneValuePerLine enforces the JSONL invariant on a line whose FIRST
 // value already parsed: everything after that object must be whitespace.
 //
-// It re-decodes the first value with a dedicated decoder to get a well-defined
-// end offset (json.Decoder.InputOffset after the object), then classifies the
-// leftover so the diagnostic says WHICH corruption it is:
+// firstEnd is the caller's json.Decoder.InputOffset taken right after that
+// first value — the byte just past the object's closing '}' (PERF-002:
+// ParseRow supplies its own decoder's offset, so the first value is decoded
+// once per line instead of a probe decoder re-decoding it to recover the end
+// offset). The leftover bytes are then classified so the diagnostic says
+// WHICH corruption it is:
 //
 //   - another complete JSON value follows  -> ErrMultipleJSONValues (fused record)
 //   - a value that starts but is truncated -> ErrMultipleJSONValues (incomplete
 //     second value: the line is fused AND damaged)
 //   - anything else                        -> ErrTrailingData
 //
-// A line whose first value does not decode at all is left to ParseRow's own
-// token-walk error (this helper returns nil), so a truncated single object
-// keeps its existing EOF-class diagnostic.
-func checkOneValuePerLine(line []byte) error {
-	probe := json.NewDecoder(bytes.NewReader(line))
-	probe.UseNumber()
-	var first json.RawMessage
-	if err := probe.Decode(&first); err != nil {
-		return nil // the token walk already reported this line's parse failure
-	}
-	tail := line[probe.InputOffset():]
+// ParseRow reaches this helper only after its own token walk parsed the whole
+// object, so a line whose first value does not decode at all never gets here
+// — a truncated single object keeps its existing EOF-class diagnostic.
+func checkOneValuePerLine(line []byte, firstEnd int64) error {
+	tail := line[firstEnd:]
 	rest := bytes.TrimSpace(tail)
 	if len(rest) == 0 {
 		return nil
 	}
 	// 0-based byte offset of the first leftover byte (leading JSON whitespace
 	// between the object and the leftover is not part of the diagnosis).
-	at := int(probe.InputOffset()) + (len(tail) - len(bytes.TrimLeft(tail, " 	\r\n")))
+	at := int(firstEnd) + (len(tail) - len(bytes.TrimLeft(tail, " 	\r\n")))
 
 	next := json.NewDecoder(bytes.NewReader(rest))
 	next.UseNumber()
