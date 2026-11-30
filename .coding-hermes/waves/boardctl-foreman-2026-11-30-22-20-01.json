@@ -1,0 +1,46 @@
+{
+  "tick": "boardctl-foreman-2026-11-30-22-20-01",
+  "project": "boardctl",
+  "repo": "/home/kara/coding-hermes-boardctl",
+  "created_utc": "2026-11-30T22:20:01Z",
+  "wave_budget": 12,
+  "wave_size": 3,
+  "base": "origin/main",
+  "base_sha": "3d55e0b",
+  "worker_model": "glm-5.3-flash",
+  "worker_provider": "opencode-go-2",
+  "workers": [
+    {
+      "task": "PERF-002",
+      "worktree": "/home/kara/worktrees/coding-hermes-boardctl-PERF-002",
+      "branch": "wt/PERF-002",
+      "gitreins": "created+started pre-dispatch (control root)",
+      "files_seam": "internal/board/jsonstyle.go (+tests)",
+      "status": "dispatched"
+    },
+    {
+      "task": "QA-BOARDCTL-013",
+      "worktree": "/home/kara/worktrees/coding-hermes-boardctl-QA-BOARDCTL-013",
+      "branch": "wt/QA-BOARDCTL-013",
+      "gitreins": "created+started pre-dispatch (control root)",
+      "files_seam": "internal/freshness (+tests)",
+      "premise_note": "freshness/ changed since measurement (fdd8234 install-refusal, 39b1293 structural guard) - worker re-reads live code",
+      "status": "dispatched"
+    },
+    {
+      "task": "DF-BOARDCTL-065",
+      "worktree": "/home/kara/worktrees/coding-hermes-boardctl-DF-BOARDCTL-065",
+      "branch": "wt/DF-BOARDCTL-065",
+      "gitreins": "created+started pre-dispatch (control root)",
+      "files_seam": "cmd/boardctl/main.go help strings + README.md + skills/boardctl-usage",
+      "premise_note": "partially stale at HEAD: full --help has 5 token hits somewhere, show line lacks --json, README greps 0/0/0, skills has 1",
+      "status": "dispatched"
+    }
+  ],
+  "foreman_direct_track": [
+    {"task": "INT-CI-747", "action": "close in-flight lifecycle: judge landed fix 4ff2ac0 at control tip, evidence triple, task complete"},
+    {"task": "QA-BOARDCTL-016 + QA-BOARDCTL-022", "action": "verification-only serve probe per QA-BOARDCTL-022 disposition arm; close 022 and 016 with probe evidence"},
+    {"task": "BT-IMP-20261130012004", "action": "add created_at to DF-BOARDCTL-41/42 + QA-BOARDCTL-FOREMAN-1/2 rows (board-data edit, foreman-direct, no lifecycle)"}
+  ],
+  "merge_plan": "serial merges wt/PERF-002 -> wt/QA-BOARDCTL-013 -> wt/DF-BOARDCTL-065, gates after each (build/vet/test/gofmt), judge sequentially at merged tip, single push per landing"
+}
