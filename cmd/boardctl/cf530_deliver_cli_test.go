@@ -36,12 +36,14 @@ func seedDeliverBoard(t *testing.T) string {
 
 func runBoardctl(t *testing.T, dir string, args ...string) (string, error) {
 	t.Helper()
-	bin, err := filepath.Abs("./boardctl")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := os.Stat(bin); err != nil {
-		bin = filepath.Join("..", "..", "bin", "boardctl")
+	// INT-CI-747: a clean checkout has NO prebuilt CLI (neither ./boardctl
+	// nor ../../bin/boardctl) — CI failed with "fork/exec ../../bin/boardctl:
+	// no such file or directory". Build the binary in-test into t.TempDir(),
+	// mirroring bt057_freshness_test.go / bt069_lint_mode_test.go.
+	bin := filepath.Join(t.TempDir(), "boardctl")
+	build := exec.Command("go", "build", "-o", bin, ".")
+	if out, err := build.CombinedOutput(); err != nil {
+		t.Fatalf("go build boardctl: %v\n%s", err, out)
 	}
 	cmd := exec.Command(bin, append([]string{"-C", dir}, args...)...)
 	out, err := cmd.CombinedOutput()
