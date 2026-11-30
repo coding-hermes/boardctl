@@ -55,7 +55,7 @@ commands:
   ready   [-C dir] [--initiative SLUG] [--json] [--blocked] [--skip-bad-lines]
   direction [-C dir] [--json] [--skip-bad-lines]
   create  --id ID --title T [--type SLUG] [--meta k=v]... [--priority P] [--complexity N] [--depends-on a,b]
-          [--reasoning R] [--capability-tags a,b] [--initiative-ref REPO:PATH#ANCHOR]... [--status pending] [--force]
+          [--reasoning R] [--capability-tags a,b] [--deliver platform:chat:thread] [--deliver-mode link|full] [--initiative-ref REPO:PATH#ANCHOR]... [--status pending] [--force]
           [--acceptance-criteria TEXT] [--evidence-run-id RUN] [--evidence-fingerprint FP] [--evidence-artifact PATH]... [--worktree PATH] [--branch NAME]
           [--session ID]... [--pull-request PR]... [--assoc-branch B]... [--assoc-worktree PATH]... [--deferred] [--defer-reason R] [--defer-review-by DATE]   (a re-detected finding is REFUSED with exit 2)
   update  <id> --status complete [--title T] [--priority P1] [--worker-status S]
@@ -814,7 +814,7 @@ func showCommentThread(b *board.Board, id string) ([]commentEntry, error) {
 
 func cmdCreate(dir string, args []string) error {
 	fs := newFlagSet("create")
-	args = reorderArgs(args, valueFlags("C", "id", "title", "type", "meta", "status", "priority", "complexity", "depends-on", "reasoning", "capability-tags", "acceptance-criteria", "initiative", "initiative-ref", "defer-reason", "defer-review-by", "evidence-run-id", "evidence-fingerprint", "evidence-artifact", "worktree", "branch", "session", "pull-request", "assoc-branch", "assoc-worktree", "expected-files", "verify-steps", "parent"))
+	args = reorderArgs(args, valueFlags("C", "id", "title", "type", "meta", "status", "priority", "complexity", "depends-on", "reasoning", "capability-tags", "acceptance-criteria", "deliver", "deliver-mode", "initiative", "initiative-ref", "defer-reason", "defer-review-by", "evidence-run-id", "evidence-fingerprint", "evidence-artifact", "worktree", "branch", "session", "pull-request", "assoc-branch", "assoc-worktree", "expected-files", "verify-steps", "parent"))
 	id := fs.String("id", "", "task id (required)")
 	title := fs.String("title", "", "task title (required)")
 	ticketType := fs.String("type", "", "ticket type slug")
@@ -828,6 +828,12 @@ func cmdCreate(dir string, args []string) error {
 	dependsOn := fs.String("depends-on", "", "comma-separated dependency ids")
 	reasoning := fs.String("reasoning", "", "reasoning note")
 	capTags := fs.String("capability-tags", "", "comma-separated capability tags")
+	// CF-530: delivery routing hints. deliver is a platform-agnostic target
+	// ("telegram:<chat_id>:<thread_id>"); deliver-mode is link (report URL
+	// only, the fleet default) or full (full report body). Omitted flags
+	// write NO keys — no placeholders, ever.
+	deliver := fs.String("deliver", "", "delivery target platform:chat:thread (routing hint)")
+	deliverMode := fs.String("deliver-mode", "", "delivery mode: link or full")
 	// DF-BOARDCTL-50: the dispatchability field. Foremen refuse to dispatch
 	// a row without acceptance_criteria, and until now the only way to write
 	// one was a line-wise JSON edit of tasks.jsonl — the exact bypass that
@@ -887,7 +893,7 @@ func cmdCreate(dir string, args []string) error {
 	var cdir string
 	addCFlag(fs, &cdir)
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(fs.Output(), "boardctl create --id ID --title T [--type SLUG] [--meta k=v]... [--status S] [--priority P] [--complexity N] [--depends-on a,b] [--reasoning R] [--capability-tags tags] [--initiative-ref REPO:PATH#ANCHOR]... [--acceptance-criteria TEXT] [--evidence-run-id id] [--evidence-fingerprint FP] [--evidence-artifact PATH]... [--worktree PATH] [--branch NAME] [--session ID]... [--pull-request PR]... [--assoc-branch B]... [--assoc-worktree PATH]... [--deferred] [--defer-reason R] [--defer-review-by DATE] [--force] [flags] [-C dir]\n")
+		_, _ = fmt.Fprintf(fs.Output(), "boardctl create --id ID --title T [--type SLUG] [--meta k=v]... [--status S] [--priority P] [--complexity N] [--depends-on a,b] [--reasoning R] [--capability-tags tags] [--deliver platform:chat:thread] [--deliver-mode link|full] [--initiative-ref REPO:PATH#ANCHOR]... [--acceptance-criteria TEXT] [--evidence-run-id id] [--evidence-fingerprint FP] [--evidence-artifact PATH]... [--worktree PATH] [--branch NAME] [--session ID]... [--pull-request PR]... [--assoc-branch B]... [--assoc-worktree PATH]... [--deferred] [--defer-reason R] [--defer-review-by DATE] [--force] [flags] [-C dir]\n")
 		_, _ = fmt.Fprintf(fs.Output(), "\n          --acceptance-criteria is free text and may span lines (embedded\n")
 		_, _ = fmt.Fprintf(fs.Output(), "          newlines are JSON-escaped into the one physical row line). It is\n")
 		_, _ = fmt.Fprintf(fs.Output(), "          the dispatchability field: a foreman will not dispatch a row\n")
@@ -943,6 +949,21 @@ func cmdCreate(dir string, args []string) error {
 	}
 	if spec.HasTags {
 		spec.CapabilityTags = splitCSV(*capTags)
+	}
+	// CF-530: delivery routing hints — validated here so a bad mode can never
+	// reach a row (link = report URL only, the fleet-wide owner ruling;
+	// full = full report body). deliver must name a platform prefix.
+	if *deliverMode != "" && *deliverMode != "link" && *deliverMode != "full" {
+		return fmt.Errorf("create --deliver-mode: must be \"link\" or \"full\" (got %q)", *deliverMode)
+	}
+	if *deliver != "" && !strings.Contains(*deliver, ":") {
+		return fmt.Errorf("create --deliver: expected platform:chat[:thread] (got %q)", *deliver)
+	}
+	if *deliver != "" {
+		spec.Deliver = deliver
+	}
+	if *deliverMode != "" {
+		spec.DeliverMode = deliverMode
 	}
 	if *worktree != "" {
 		spec.Worktree = worktree

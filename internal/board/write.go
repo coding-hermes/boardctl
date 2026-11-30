@@ -288,6 +288,18 @@ type TaskRowSpec struct {
 	// the exact key shape it had before it was ever scoped.
 	Initiative *string
 
+	// CF-530: delivery routing hints — where closeout evidence for this row
+	// should be delivered in chat (e.g. "telegram:-1003310984808:196286") and
+	// how (link = report URL only, full = full report body). Same
+	// nil-untouched discipline as AcceptanceCriteria/Initiative: nil (flag
+	// omitted) writes NO key at all and the keys are NEVER neutral-mirrored
+	// from the preceding row, so a board whose rows carry delivery targets
+	// cannot stamp a placeholder onto a row created without them. The board
+	// stays platform-agnostic — these are routing hints, not a delivery
+	// engine; boardctl never sends chat messages itself.
+	Deliver     *string
+	DeliverMode *string
+
 	// DF-BOARDCTL-50: the row's acceptance criteria — the field every fleet
 	// foreman requires before it will dispatch a row, which until now had NO
 	// sanctioned write path (create could not author it at all, so every lane
@@ -660,6 +672,16 @@ func (b *Board) createLocked(spec TaskRowSpec) (string, error) {
 			if k == "acceptance_criteria" && spec.AcceptanceCriteria == nil {
 				continue
 			}
+			// CF-530: delivery routing hints follow the same rule — never
+			// neutral-mirrored. A placeholder would put deliver:"" on every
+			// create reusing a delivery-bearing board's key order; the keys
+			// are appended only through the user-keys path when named.
+			if k == "deliver" && spec.Deliver == nil {
+				continue
+			}
+			if k == "deliver_mode" && spec.DeliverMode == nil {
+				continue
+			}
 			// BT-092: initiative_refs follows the same rule. A null (or empty
 			// array) placeholder would put the key on every create that reuses
 			// a ref-bearing board's key order, breaking the contract that an
@@ -818,6 +840,16 @@ func (b *Board) createLocked(spec TaskRowSpec) (string, error) {
 	if spec.AcceptanceCriteria != nil {
 		overrides["acceptance_criteria"] = *spec.AcceptanceCriteria
 	}
+	// CF-530: delivery routing hints ride the overrides table like any other
+	// spec field; the append list below carries the keys when the mirrored
+	// schema lacks them. --deliver-mode is validated at the CLI call site
+	// (link|full only); write accepts whatever the validated value is.
+	if spec.Deliver != nil && strings.TrimSpace(*spec.Deliver) != "" {
+		overrides["deliver"] = strings.TrimSpace(*spec.Deliver)
+	}
+	if spec.DeliverMode != nil && strings.TrimSpace(*spec.DeliverMode) != "" {
+		overrides["deliver_mode"] = strings.TrimSpace(*spec.DeliverMode)
+	}
 	// BT-099: the subtask link rides the overrides table like any other
 	// spec field; the append list below carries the key when the mirrored
 	// schema lacks it.
@@ -834,7 +866,7 @@ func (b *Board) createLocked(spec TaskRowSpec) (string, error) {
 		}
 	}
 	// Keys the user asked for but the mirrored schema lacks: append at end.
-	for _, k := range []string{"depends_on", "capability_tags", "reasoning", "type", "worktree", "branch", "sessions", "deferred", "defer_reason", "defer_review_by", "initiative", InitiativeRefsKey, "acceptance_criteria", parentKey} {
+	for _, k := range []string{"depends_on", "capability_tags", "reasoning", "type", "worktree", "branch", "sessions", "deferred", "defer_reason", "defer_review_by", "initiative", InitiativeRefsKey, "acceptance_criteria", "deliver", "deliver_mode", parentKey} {
 		if v, ok := overrides[k]; ok && !row.Has(k) {
 			if err := set(k, v); err != nil {
 				return "", err

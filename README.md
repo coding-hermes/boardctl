@@ -120,6 +120,17 @@ boardctl -C ~/myproject create --id FEAT-1 --title "Add retry" --priority 1 \
 # tasks.jsonl for it.
 boardctl -C ~/myproject create --id FEAT-1 --title "Add retry" \
     --acceptance-criteria "1) retry is idempotent; 2) full suite green"
+
+# CF-530: delivery routing hints — WHERE a row's closeout evidence should be
+# delivered in chat, and HOW. --deliver is a platform-agnostic target
+# ("telegram:<chat_id>:<thread_id>"); --deliver-mode is link (report URL only,
+# the fleet-wide default) or full (full report body). These are routing
+# METADATA only: boardctl never sends chat messages itself — closeout and
+# scheduler tooling read the keys and do the delivering. Omitting either flag
+# writes NO key (never an empty placeholder); --deliver-mode accepts only
+# link|full.
+boardctl -C ~/myproject create --id FEAT-9 --title "Render chapter" \
+    --deliver "telegram:-1003310984808:196286" --deliver-mode link
 boardctl -C ~/myproject create --id FEAT-1 --title "Add retry" \
     --reasoning "Idempotent retry with backoff" --evidence-run-id qa-2026-09-18T04:11Z
 
