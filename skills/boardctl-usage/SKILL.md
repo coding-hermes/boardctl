@@ -187,6 +187,17 @@ boardctl -C R ready                         # a parent whose open children are r
                                             # "WITHHELD (open children ready):
                                             # BT-099 — dispatch BT-101, BT-102 first";
                                             # next never picks the withheld parent
+boardctl -C R create --id BT-104 --title "step 4" --parent BT-099 \
+  --expected-files a.go,b.go --verify-steps "go test ./..." --verify-steps "prove the fix"
+                                            # link a NEW row under an OPEN parent
+                                            # WITHOUT decompose: --parent refuses
+                                            # self-parent, missing parent, complete
+                                            # parent, or a link closing a cycle;
+                                            # --expected-files is one comma list,
+                                            # --verify-steps repeatable/order-bound
+                                            # (both write detail.metadata). update:
+                                            # --parent <ID> re-points, --parent ""
+                                            # removes the link.
 
 # read
 boardctl -C R stats [--json] [--all]       # counts by status/priority

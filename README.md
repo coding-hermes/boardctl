@@ -287,6 +287,16 @@ boardctl -C ~/myproject decompose DF-EX-100 --count 2 --first-id DF-EX-101
 #   CHILDREN: 2/2 open (pending 2)
 #   CHILD DEPS (union): (none)
 boardctl -C ~/myproject show DF-EX-100
+# create-side subtask flags (BT-099): --parent links the row under an OPEN
+# parent (self-parent, missing parent, complete parent, or a link that closes
+# a parent cycle is REFUSED, nothing written); --expected-files is ONE comma
+# list; --verify-steps is repeatable and order-bound. Both write the
+# detail.metadata arrays decompose's children inherit (typed parents only —
+# an untyped parent drops them with a warning).
+boardctl -C ~/myproject create --id DF-EX-106 --title "Export CSV endpoint" --parent DF-EX-100 --expected-files cmd/export.go,internal/export/export.go --verify-steps "go build ./..." --verify-steps "go test ./internal/export/..."
+# update-side twins: --expected-files/--verify-steps REPLACE their arrays;
+# --parent re-points the link, --parent "" removes it entirely.
+boardctl -C ~/myproject update DF-EX-106 --expected-files cmd/export.go --verify-steps "go test ./internal/export/..."
 # a comment appends ONE typed event to events.jsonl — tasks.jsonl is never
 # touched, updated_at never moves, the header tick counter never bumps.
 # --reply-to must name an existing comment event on the SAME task; --author

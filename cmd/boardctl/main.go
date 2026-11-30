@@ -49,16 +49,16 @@ commands:
   init    [-C dir] [--project P] [--namespace NS]   bootstrap a fresh board
   types   [-C dir] [--json] [--doctor]   show declared ticket types, templates and metadata schema
   list    [--status S] [--priority P] [--initiative SLUG] [--initiative-ref-repo REPO] [--actionable] [--json] [--all] [--skip-bad-lines]
-  show    <id> [--events]
+  show    <id> [--events] [--json] [--skip-bad-lines]
   next-id --family CF [--width N] [--json]   (prints the next free id; read-only)
   next    [-C dir]   (prints the highest-priority dispatchable row; read-only)
   ready   [-C dir] [--initiative SLUG] [--json] [--blocked] [--skip-bad-lines]
   direction [-C dir] [--json] [--skip-bad-lines]
   create  --id ID --title T [--type SLUG] [--meta k=v]... [--priority P] [--complexity N] [--depends-on a,b]
-          [--reasoning R] [--capability-tags a,b] [--deliver platform:chat:thread] [--deliver-mode link|full] [--initiative-ref REPO:PATH#ANCHOR]... [--status pending] [--force]
+          [--reasoning R] [--capability-tags a,b] [--deliver platform:chat:thread] [--deliver-mode link|full] [--initiative SLUG] [--initiative-ref REPO:PATH#ANCHOR]... [--status pending] [--force]
           [--acceptance-criteria TEXT] [--evidence-run-id RUN] [--evidence-fingerprint FP] [--evidence-artifact PATH]... [--worktree PATH] [--branch NAME]
-          [--session ID]... [--pull-request PR]... [--assoc-branch B]... [--assoc-worktree PATH]... [--deferred] [--defer-reason R] [--defer-review-by DATE]   (a re-detected finding is REFUSED with exit 2)
-  update  <id> --status complete [--title T] [--priority P1] [--worker-status S]
+          [--session ID]... [--pull-request PR]... [--assoc-branch B]... [--assoc-worktree PATH]... [--deferred] [--defer-reason R] [--defer-review-by DATE] [--parent PARENT-ID] [--expected-files f,g] [--verify-steps STEP]...   (a re-detected finding is REFUSED with exit 2)
+  update  <id> --status complete [--type SLUG] [--meta k=v]... [--title T] [--priority P1] [--worker-status S]
           [--commit-hash SHA] [--record-debt] [--guard PASS|FAIL|SKIP] [--ci GREEN|RED|SKIP]
           [--repoint-commit SHA]  (re-judge re-point: replace a COMPLETED row's commit_hash;
           refused on non-complete rows; appends a disclosure note; emits no event)
@@ -70,7 +70,7 @@ commands:
           branches/worktrees dimension — existing elements, the other
           dimensions, and the singular worktree/branch fields survive)
           [--evidence-run-id RUN] [--evidence-fingerprint FP] [--evidence-artifact PATH]... [--deferred true|false] [--defer-reason R] [--defer-review-by DATE] [--normalize] [--force]
-          [--initiative SLUG | --clear-initiative] [--initiative-ref REPO:PATH#ANCHOR]... [--clear-initiative-refs]
+          [--initiative SLUG | --clear-initiative] [--initiative-ref REPO:PATH#ANCHOR]... [--clear-initiative-refs] [--parent PARENT-ID] [--expected-files f,g] [--verify-steps STEP]...
           (--initiative scopes the row into a programme and prints/rolls up under
           'initiatives'; --clear-initiative REMOVES the key, leaving no empty
           string to filter on. Together they are a usage error, not a precedence
@@ -893,7 +893,7 @@ func cmdCreate(dir string, args []string) error {
 	var cdir string
 	addCFlag(fs, &cdir)
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(fs.Output(), "boardctl create --id ID --title T [--type SLUG] [--meta k=v]... [--status S] [--priority P] [--complexity N] [--depends-on a,b] [--reasoning R] [--capability-tags tags] [--deliver platform:chat:thread] [--deliver-mode link|full] [--initiative-ref REPO:PATH#ANCHOR]... [--acceptance-criteria TEXT] [--evidence-run-id id] [--evidence-fingerprint FP] [--evidence-artifact PATH]... [--worktree PATH] [--branch NAME] [--session ID]... [--pull-request PR]... [--assoc-branch B]... [--assoc-worktree PATH]... [--deferred] [--defer-reason R] [--defer-review-by DATE] [--force] [flags] [-C dir]\n")
+		_, _ = fmt.Fprintf(fs.Output(), "boardctl create --id ID --title T [--type SLUG] [--meta k=v]... [--status S] [--priority P] [--complexity N] [--depends-on a,b] [--reasoning R] [--capability-tags tags] [--deliver platform:chat:thread] [--deliver-mode link|full] [--initiative SLUG] [--initiative-ref REPO:PATH#ANCHOR]... [--acceptance-criteria TEXT] [--evidence-run-id id] [--evidence-fingerprint FP] [--evidence-artifact PATH]... [--worktree PATH] [--branch NAME] [--session ID]... [--pull-request PR]... [--assoc-branch B]... [--assoc-worktree PATH]... [--deferred] [--defer-reason R] [--defer-review-by DATE] [--expected-files FILES] [--verify-steps STEP]... [--parent PARENT-ID] [--force] [flags] [-C dir]\n")
 		_, _ = fmt.Fprintf(fs.Output(), "\n          --acceptance-criteria is free text and may span lines (embedded\n")
 		_, _ = fmt.Fprintf(fs.Output(), "          newlines are JSON-escaped into the one physical row line). It is\n")
 		_, _ = fmt.Fprintf(fs.Output(), "          the dispatchability field: a foreman will not dispatch a row\n")
@@ -902,6 +902,11 @@ func cmdCreate(dir string, args []string) error {
 		_, _ = fmt.Fprintf(fs.Output(), "\n          --priority defaults to P2, EXCEPT on paperwork lanes:\n")
 		_, _ = fmt.Fprintf(fs.Output(), "          -review → P4, -docs/-readme → P5. An explicit --priority\n")
 		_, _ = fmt.Fprintf(fs.Output(), "          always wins (BT-071).\n")
+		_, _ = fmt.Fprintf(fs.Output(), "\n          --parent links the row under an OPEN parent row (refused on\n")
+		_, _ = fmt.Fprintf(fs.Output(), "          self-parent, missing parent, complete parent, or a link that\n")
+		_, _ = fmt.Fprintf(fs.Output(), "          closes a parent cycle). --expected-files is ONE comma list\n")
+		_, _ = fmt.Fprintf(fs.Output(), "          (stored as detail.metadata.expected_files); --verify-steps is\n")
+		_, _ = fmt.Fprintf(fs.Output(), "          repeatable and order-bound (detail.metadata.verify_steps).\n")
 	}
 	if err := parseFlags(fs, args); err != nil {
 		return err
@@ -1180,7 +1185,7 @@ func cmdUpdate(dir string, args []string) error {
 	var cdir string
 	addCFlag(fs, &cdir)
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(fs.Output(), "boardctl update <id> [--status complete] [--title T] [--priority P1] [--worker-status S] [--commit-hash SHA] [--record-debt]\n")
+		_, _ = fmt.Fprintf(fs.Output(), "boardctl update <id> [--status complete] [--type SLUG] [--meta k=v]... [--title T] [--priority P1] [--worker-status S] [--commit-hash SHA] [--record-debt]\n")
 		_, _ = fmt.Fprintf(fs.Output(), "          [--guard PASS|FAIL|SKIP] [--ci GREEN|RED|SKIP] [--summary S] [--note S (appends)]\n")
 		_, _ = fmt.Fprintf(fs.Output(), "          [--repoint-commit SHA]  re-judge re-point: replace a COMPLETED row's commit_hash (DF-DIGEST-068;\n")
 		_, _ = fmt.Fprintf(fs.Output(), "                                  refused on non-complete rows; appends a disclosure note; emits no event)\n")
@@ -1188,6 +1193,7 @@ func cmdUpdate(dir string, args []string) error {
 		_, _ = fmt.Fprintf(fs.Output(), "          [--initiative SLUG | --clear-initiative] [--initiative-ref REPO:PATH#ANCHOR]... [--clear-initiative-refs] (each ref is REPO:PATH#ANCHOR; clear removes the array)\n")
 		_, _ = fmt.Fprintf(fs.Output(), "          [--worktree PATH] [--branch NAME]\n")
 		_, _ = fmt.Fprintf(fs.Output(), "          [--pull-request PR]... [--assoc-branch B]... [--assoc-worktree PATH]... (repeatable; each MERGES one element into its dimension — pull_requests/branches/worktrees — never overwriting existing elements or the other dimensions)\n")
+		_, _ = fmt.Fprintf(fs.Output(), "          [--parent PARENT-ID] [--expected-files FILES] [--verify-steps STEP]...  (--parent \"\" removes the link; --expected-files/--verify-steps REPLACE their detail.metadata arrays, BT-099)\n")
 		_, _ = fmt.Fprintf(fs.Output(), "          [--session ID]... [--evidence-run-id RUN] [--evidence-fingerprint FP] [--evidence-artifact PATH]... [--normalize] [--force] [flags] [-C dir]\n")
 		_, _ = fmt.Fprintf(fs.Output(), "\n          --acceptance-criteria is free text and may span lines (embedded\n")
 		_, _ = fmt.Fprintf(fs.Output(), "          newlines are JSON-escaped into the one physical row line). It\n")
@@ -1462,7 +1468,7 @@ func cmdEvent(dir string, args []string) error {
 	addCFlag(fs, &cdir)
 	fs.Usage = func() {
 		_, _ = fmt.Fprintf(fs.Output(), "boardctl event --type task_created|task_dispatched|task_completed|audit|...\n")
-		_, _ = fmt.Fprintf(fs.Output(), "          [--task-id ID] [--actor foreman] [--detail @file | --detail-text '...'] [--tick N] [flags] [-C dir]\n")
+		_, _ = fmt.Fprintf(fs.Output(), "          [--task-id ID] [--actor foreman] [--detail @file | --detail-text '...'] [--tick N] [--evidence-run-id RUN] [--evidence-fingerprint FP] [--evidence-artifact PATH]... [flags] [-C dir]\n")
 		_, _ = fmt.Fprintf(fs.Output(), "\n")
 		_, _ = fmt.Fprintf(fs.Output(), "          --tick N also rewrites the board header's ticks_total counter\n")
 		_, _ = fmt.Fprintf(fs.Output(), "          (board.jsonl, or tasks.jsonl on legacy boards) to max(old, N);\n")
