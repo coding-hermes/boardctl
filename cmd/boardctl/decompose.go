@@ -36,7 +36,10 @@ func cmdDecompose(dir string, args []string) error {
 		_, _ = fmt.Fprintf(fs.Output(), "boardctl decompose <PARENT-ID> --count N [--parallel] [--sequential] [--first-id ID] [--title-prefix \"string\"] [-C dir]\n")
 		_, _ = fmt.Fprintf(fs.Output(), "\n          scaffolds N children from the parent as template: each inherits priority,\n")
 		_, _ = fmt.Fprintf(fs.Output(), "          capability_tags, type + configured detail.metadata (expected_files /\n")
-		_, _ = fmt.Fprintf(fs.Output(), "          verify_steps ride it), carries parent: <PARENT-ID>, and does NOT depend\n")
+		_, _ = fmt.Fprintf(fs.Output(), "          verify_steps ride it — but ONLY when the parent carries a configured\n")
+		_, _ = fmt.Fprintf(fs.Output(), "          row type; an UNTYPED parent's metadata is dropped with a warning,\n")
+		_, _ = fmt.Fprintf(fs.Output(), "          since untyped rows carry no user metadata), carries parent:\n")
+		_, _ = fmt.Fprintf(fs.Output(), "          <PARENT-ID>, and does NOT depend\n")
 		_, _ = fmt.Fprintf(fs.Output(), "          on the parent. Default --parallel (independent children); --sequential\n")
 		_, _ = fmt.Fprintf(fs.Output(), "          chains child_i on child_{i-1} and absorbs 1 worker per wave. The loop\n")
 		_, _ = fmt.Fprintf(fs.Output(), "          runs the ordinary guarded create per child: a refusal mid-loop leaves\n")
@@ -80,6 +83,10 @@ func cmdDecompose(dir string, args []string) error {
 		return err
 	}
 	ids, err := b.Decompose(fs.Arg(0), opts)
+	// DF-BOARDCTL-063: render the untyped-parent metadata-drop warning the
+	// same channel create/update use (board.MetadataWarnings), BEFORE the
+	// error return so a mid-loop refusal still surfaces it.
+	renderMetadataWarnings(b)
 	if err != nil {
 		// The created children (when a mid-loop refusal left them) are real
 		// rows — print what landed before the refusal so the operator sees

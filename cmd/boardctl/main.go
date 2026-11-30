@@ -90,7 +90,9 @@ commands:
   decompose <PARENT-ID> --count N [--parallel] [--sequential] [--first-id ID]
           [--title-prefix "string"] [-C dir]
           scaffold N children from the parent as template (priority,
-          capability_tags, type + configured detail.metadata inherit; each
+          capability_tags, type + configured detail.metadata inherit; an
+          UNTYPED parent's metadata is dropped with a warning — untyped rows
+          carry none; each
           child carries parent: <PARENT-ID> and does NOT depend on the
           parent). Default --parallel (independent children — a wave can
           absorb N workers); --sequential chains child_i on child_{i-1} and

@@ -8,7 +8,11 @@ package board
 //     prints the cost line (the CLI owns the wording).
 //   - children inherit the parent's template: priority, capability_tags,
 //     type + configured detail.metadata (which carries expected_files /
-//     verify_steps per amendment 1). The final title is SET DIRECTLY — the
+//     verify_steps per amendment 1). The metadata arm is TYPE-SCOPED: an
+//     untyped parent's detail.metadata keys are NOT inherited — they are
+//     dropped with an explicit warning naming them (DF-BOARDCTL-063;
+//     metadata inheritance requires a configured row type, BT-098).
+//     The final title is SET DIRECTLY — the
 //     parent type's title_prefix is inherited exactly once through the parent
 //     title, and create's prefix guard is a HasPrefix no-op on it (never
 //     re-checked or double-applied).
@@ -27,6 +31,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"regexp"
+	"sort"
 	"strconv"
 	"strings"
 )
@@ -169,6 +174,33 @@ func (b *Board) Decompose(parentID string, opts DecomposeOptions) ([]string, err
 	parentMeta := inheritedMetadata(parent)
 	parentTitle := parent.String("title")
 
+	// DF-BOARDCTL-063 — the untyped-parent gate. BT-099 §5 lists metadata
+	// inheritance unconditionally, but the metadata registry is type-scoped
+	// (BT-098): with no configured row type the metadata would be dropped
+	// silently. Doctrine (foreman decision, DF-BOARDCTL-063): untyped rows
+	// carry NO user metadata, so children stay metadata-free and the drop is
+	// surfaced loudly through the same channel create/update use
+	// (b.metadataWarnings; the cmd layer renders it to stderr). DF-BOARDCTL-064
+	// makes `create --meta` refuse on untyped rows so the two surfaces agree.
+	droppedMetaKeys := []string(nil)
+	if parentType == "" && len(parentMeta) > 0 {
+		for key := range parentMeta {
+			droppedMetaKeys = append(droppedMetaKeys, key)
+		}
+		sort.Strings(droppedMetaKeys)
+	}
+	// warnDroppedMetadata runs AFTER the last Create of the loop: Create
+	// resets b.metadataWarnings per write, so appending inside the loop would
+	// be wiped by the next child.
+	warnDroppedMetadata := func() {
+		if len(droppedMetaKeys) == 0 {
+			return
+		}
+		b.metadataWarnings = append(b.metadataWarnings, fmt.Sprintf(
+			"decompose: untyped parent %s: dropped detail.metadata keys (%s) — metadata requires a configured row type; children carry none (see DF-BOARDCTL-064)",
+			parentID, strings.Join(droppedMetaKeys, ", ")))
+	}
+
 	ids := make([]string, 0, opts.Count)
 	prev := "" // sequential chain: child_i depends on child_{i-1}
 	for i := 1; i <= opts.Count; i++ {
@@ -211,6 +243,7 @@ func (b *Board) Decompose(parentID string, opts DecomposeOptions) ([]string, err
 		}
 		if _, err := b.Create(spec); err != nil {
 			if len(ids) > 0 {
+				warnDroppedMetadata() // the landed children dropped it too
 				return ids, fmt.Errorf("decompose stopped after %d child(ren) (%s remain — the board is append-only; re-run with --first-id to resume): %w", len(ids), strings.Join(ids, ", "), err)
 			}
 			return nil, err
@@ -218,6 +251,7 @@ func (b *Board) Decompose(parentID string, opts DecomposeOptions) ([]string, err
 		ids = append(ids, id)
 		prev = id
 	}
+	warnDroppedMetadata()
 	detail := map[string][]string{"decomposed_into": ids}
 	enc, err := json.Marshal(detail)
 	if err != nil {

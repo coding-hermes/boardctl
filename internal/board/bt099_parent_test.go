@@ -581,6 +581,48 @@ func TestBT099_DecomposeScaffolding(t *testing.T) {
 	}
 }
 
+// TestBT099_DecomposeUntypedParentMetadataGate is DF-BOARDCTL-063: spec §5
+// lists metadata inheritance unconditionally, but the metadata registry is
+// type-scoped (BT-098) — an UNTYPED parent's detail.metadata keys are dropped.
+// Foreman doctrine: that drop must NOT be silent and must NOT be papered over
+// by inheriting metadata into untyped children — decompose surfaces a warning
+// naming the dropped keys, and the children carry none. The typed-parent
+// inheritance arm (the REL shape) is pinned by TestBT099_DecomposeScaffolding
+// above, unchanged.
+func TestBT099_DecomposeUntypedParentMetadataGate(t *testing.T) {
+	parent := `{"id":"UNT-100","title":"Untyped parent","status":"pending","priority":"P1","detail":{"metadata":{"expected_files":["a.go","b_test.go"],"verify_steps":["run go test"]}}}`
+	b := bt099Board(t, parent, "")
+	ids, err := b.Decompose("UNT-100", DecomposeOptions{Count: 2, Parallel: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(ids) != 2 {
+		t.Fatalf("ids = %v, want 2", ids)
+	}
+	rows, err := b.TaskRows()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, r := range rows {
+		if RowParentID(r) != "UNT-100" {
+			continue
+		}
+		if md := inheritedMetadata(r); len(md) != 0 {
+			t.Fatalf("untyped parent's child %s inherited detail.metadata %v — untyped rows carry none (DF-BOARDCTL-063)", r.String("id"), md)
+		}
+	}
+	warns := b.MetadataWarnings()
+	if len(warns) != 1 {
+		t.Fatalf("metadataWarnings = %v, want exactly the untyped-gate warning", warns)
+	}
+	w := warns[0]
+	for _, want := range []string{"UNT-100", "expected_files", "verify_steps"} {
+		if !strings.Contains(w, want) {
+			t.Fatalf("warning %q does not name %q", w, want)
+		}
+	}
+}
+
 // TestBT099_DecomposeRefusals is test plan #8: complete parent, --count 0,
 // and a mid-loop id collision — the standard named refusal with the
 // documented partial-scaffold behavior (earlier children REMAIN, append-only

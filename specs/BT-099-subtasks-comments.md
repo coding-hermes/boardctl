@@ -156,7 +156,12 @@ child:
 - inherits: `priority`, `capability_tags`, `type` + configured metadata (BT-098
   template fields), `expected_files`, `verify_steps` — **the parent template**;
   the intent is the foreman edits per-child after scaffolding, not that decompose
-  guesses.
+  guesses. The metadata arm is **TYPE-SCOPED**: inheritance requires a configured
+  row type. An **untyped** parent's `detail.metadata` keys are NOT inherited —
+  decompose drops them and prints an explicit warning naming the dropped keys
+  (children carry none). Untyped rows carry no user metadata (DF-BOARDCTL-063;
+  DF-BOARDCTL-064 makes `create --meta` refuse on untyped rows so the surfaces
+  agree).
 - carries `parent: <PARENT-ID>` (validated by §4 machinery — parent must be open;
   decomposing a complete row is refused).
 - does **NOT** carry `depends_on: [<parent>]` — the parent is a tracking shell,
