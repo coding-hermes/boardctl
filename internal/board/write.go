@@ -414,6 +414,17 @@ func (b *Board) Create(spec TaskRowSpec) (string, error) {
 // createLocked is Create's body, running under the write guard.
 func (b *Board) createLocked(spec TaskRowSpec) (string, error) {
 	b.metadataWarnings = nil // per-write state, never sticky (same discipline as update)
+	// DF-BOARDCTL-064: create --meta on an untyped row used to DROP the
+	// metadata silently (rc=0, no warning) while update --meta refused the
+	// same row (rc=1) — asymmetric fail-open vs fail-closed. Foreman doctrine
+	// (aligned with DF-BOARDCTL-063): untyped rows carry no user metadata
+	// anywhere; the tool refuses loudly instead of dropping silently. The
+	// message mirrors update's gate (write.go:1430) under the create verb.
+	// An empty --meta map (the CLI always passes one) must not trip this:
+	// only a non-empty map is user-supplied metadata.
+	if len(spec.Metadata) > 0 && !spec.HasType {
+		return "", fmt.Errorf("create refused: row type %q is not configured", spec.Type)
+	}
 	if spec.HasType {
 		reg, err := LoadTicketTypes(b.Dir)
 		if err != nil {
