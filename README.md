@@ -534,6 +534,18 @@ stamp header keys into any row carrying `id`/`title`/`status`.
 pick a board folder or a `.zip` of board folders, and get the self-contained
 multi-board HTML report back. Nothing is written to your board files.
 
+#### Upload temp roots (QA-BOARDCTL-020)
+
+Each upload is extracted under a fresh temp root in the system temp dir,
+named `boardctl-serve-<pid>-<suffix>` (stamped with the owning process's
+pid). A clean SIGINT/SIGTERM removes every root the process owns. If serve
+dies ungracefully (SIGKILL, crash, power loss), those roots cannot be
+cleaned at the time — so every `serve` start first sweeps `boardctl-serve-*`
+roots whose owning pid no longer exists, plus pid-less roots left by older
+versions. A pid-stamped root of a LIVE process is never swept (pid recycling
+is treated conservatively: a recycled pid keeps its tree until that pid
+dies too).
+
 ```bash
 boardctl serve                       # http://127.0.0.1:8787
 boardctl serve --addr 127.0.0.1:9000 # any loopback host/port; a non-loopback

@@ -104,6 +104,18 @@ func cmdServe(dir string, args []string) error {
 		_, _ = fmt.Fprintf(os.Stdout, "including -C board: %s (%s)\n", b.Dir, b.Topology)
 	}
 
+	// QA-BOARDCTL-020: before the first request can land, sweep temp roots
+	// left by earlier serve processes that died ungracefully (SIGKILL,
+	// crash). Only the graceful shutdown path cleans its own roots (7.2.8),
+	// so a hard-killed serve leaked every upload tree forever (measured
+	// 2026-11-29: 23,673 leaked trees / 1.6 GB on one host). Shape chosen
+	// and documented in serve_tempsweep.go: pid-stamped roots
+	// (makeUploadTempRoot) + this startup orphan sweep; the age-threshold
+	// janitor alternative is rejected there.
+	if removed := sweepOrphanUploadTemps(); removed > 0 {
+		_, _ = fmt.Fprintf(os.Stdout, "swept %d orphaned upload temp dir(s) left by dead serve processes\n", removed)
+	}
+
 	srv := newServeServer(cBoards)
 	// BT-075 R13: the -C board's validation findings and sweep census are
 	// computed once, at startup, and ride the read model from there.
@@ -580,7 +592,10 @@ func (s *serveServer) handleUpload(w http.ResponseWriter, r *http.Request) {
 	// scratch files; a failed unlink leaks nothing this server reads.
 	defer func() { _ = r.MultipartForm.RemoveAll() }()
 
-	root, err := os.MkdirTemp("", "boardctl-serve-")
+	// QA-BOARDCTL-020: the root is pid-stamped (boardctl-serve-<pid>-...) so
+	// the next serve start's orphan sweep can attribute it if this process
+	// dies ungracefully; makeUploadTempRoot documents the scheme.
+	root, err := makeUploadTempRoot()
 	if err != nil {
 		http.Error(w, "internal: create temp dir: "+err.Error(), http.StatusInternalServerError)
 		return
