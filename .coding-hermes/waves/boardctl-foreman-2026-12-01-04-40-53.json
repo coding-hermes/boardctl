@@ -1,0 +1,64 @@
+{
+  "scheduler_tick_id": "boardctl-foreman-2026-12-01-04-40-53",
+  "created_at_utc": "2026-12-01T09:45:00Z",
+  "dispatch_mode": "gateway HTTP API (gateway-direct-dispatch): CLI `hermes chat -q` session.create failed 3x at 04:54Z (same hang class as 03:12Z; 2 prior attempts logged by tick 03-03-08); smoke POST /v1/responses 200 at 05:00Z",
+  "seat_disclosure": "Authorized lane glm-5.3-flash @ opencode-go-2 was quota-failed at dispatch time: the LIVE chains.json state (read 05:04Z) excludes opencode-go-2 across chains with 'Health quota-error gate: HTTP 429 GoUsageLimitError — OpenCode Go usage limit reached (5-hour)' + model-down (2026-11-30T10:49:13Z); CLI transport also down. Workers were served by the chain fallback seat morph (morph-dsv41flash-1017 @ api.morphllm.com/v1) with a synthetic GLM-4.7-Flash mirror leg (session_model_usage, sessions f0d4073b/24cafea1/97d553d4 @ 05:02:58-05:03:00Z, source=api_server). Qualifying failure under the tick's own switch rule; products are independently gate-verified by the foreman before merge regardless of seat.",
+  "dispatch_sessions": {
+    "QA-BOARDCTL-013": "f0d4073b-73cb-47ba-a7e3-39cb0350a991",
+    "QA-BOARDCTL-007": "97d553d4-701c-4e50-a36b-dc859747bb25",
+    "DOC-43": "24cafea1-05f1-4a7e-a14d-f7d37a3246a1"
+  },
+  "wave_budget": 12,
+  "workers_dispatched": 3,
+  "control_checkout": "/home/kara/coding-hermes-boardctl",
+  "base_ref": "origin/main",
+  "base_sha": "b978983",
+  "independence_note": "Three rows, three disjoint seams: internal/freshness (QA-BOARDCTL-013), internal/board validateEvents+events read path (QA-BOARDCTL-007), docs/traceability-doctrine.md new file (DOC-43). No shared files; no depends_on edges between them (verified from rows).",
+  "rows": [
+    {
+      "id": "QA-BOARDCTL-013",
+      "priority": "P4",
+      "worktree": "/home/kara/worktrees/coding-hermes-boardctl-QA-BOARDCTL-013",
+      "branch": "wt/QA-BOARDCTL-013",
+      "seam": "internal/freshness",
+      "brief": "/tmp/brief-boardctl-QA-BOARDCTL-013.md"
+    },
+    {
+      "id": "QA-BOARDCTL-007",
+      "priority": "P4",
+      "worktree": "/home/kara/worktrees/boardctl-QA-BOARDCTL-007",
+      "branch": "wt/QA-BOARDCTL-007",
+      "seam": "internal/board validateEvents / events degraded read",
+      "brief": "/tmp/brief-boardctl-QA-BOARDCTL-007.md"
+    },
+    {
+      "id": "DOC-43",
+      "priority": "P4",
+      "worktree": "/home/kara/worktrees/boardctl-DOC-43",
+      "branch": "wt/DOC-43",
+      "seam": "docs/traceability-doctrine.md (new file)",
+      "brief": "/tmp/brief-boardctl-DOC-43.md"
+    }
+  ],
+  "foreman_direct": [
+    {
+      "id": "BT-100",
+      "priority": "P3",
+      "title": "STORAGE READ-MODEL DECISION",
+      "track": "measurement + decision recording in canonical tree (board row + evidence), no code"
+    },
+    {
+      "id": "README-014",
+      "priority": "P4",
+      "title": "initiatives surface verified against the published current-release asset",
+      "track": "verify-only close against downloaded v0.6.0 asset"
+    }
+  ],
+  "excluded_not_ready": [
+    "BT-094 (P1) owner-gated: fix surface = Hermes gateway runtime; prior tick live-probed 408 threads and kept pending for gateway owner (defer_review_by 2026-12-13)",
+    "BT-095 (P2) fix surface = browser harness (external)",
+    "QA-BOARDCTL-019 (P2) fix surface = gitreins judge sandboxing (owning repo, routed re-file)",
+    "DF-BOARDCTL-066 (P2) blocked on bunker-mvp disk preflight (external precondition)",
+    "QA-BOARDCTL-011/006/010/FOREMAN-2-R2 (P2/P3) fix surface = ~/.hermes/scripts/bunker-qa.sh fleet harness + JIT bunker rerun; qa lane"
+  ]
+}
