@@ -21,7 +21,11 @@
       "worktree": "/home/kara/worktrees/coding-hermes-boardctl-QA-BOARDCTL-013",
       "branch": "wt/QA-BOARDCTL-013",
       "seam": "internal/freshness",
-      "brief": "/tmp/brief-boardctl-QA-BOARDCTL-013.md"
+      "brief": "/tmp/brief-boardctl-QA-BOARDCTL-013.md",
+      "product_commit": "51bedec233f4dd9a654a807136421be6c940e82f",
+      "merge_commit": "aba0192 (pushed)",
+      "judge_run": ".gitreins/history/2026-12-01/c7a31e72 (PASS at 205e226; first run b4ea1da5 FAIL = repo-root gitleaks leak from UNTRACKED local artifact board-report.html, false positive on a 40-hex sha; artifact moved to scratch, run re-executed clean)",
+      "outcome": "merged+pushed; boardctl complete + gitreins task complete PASS"
     },
     {
       "id": "QA-BOARDCTL-007",
@@ -29,7 +33,11 @@
       "worktree": "/home/kara/worktrees/boardctl-QA-BOARDCTL-007",
       "branch": "wt/QA-BOARDCTL-007",
       "seam": "internal/board validateEvents / events degraded read",
-      "brief": "/tmp/brief-boardctl-QA-BOARDCTL-007.md"
+      "brief": "/tmp/brief-boardctl-QA-BOARDCTL-007.md",
+      "product_commit": "f86eb99",
+      "merge_commit": "4a09ec4 (pushed)",
+      "judge_run": ".gitreins/history/2026-12-01/d9216e6e (PASS at 205e226)",
+      "outcome": "merged+pushed; foreman-independent live repro both directions green; boardctl complete + gitreins task complete PASS"
     },
     {
       "id": "DOC-43",
@@ -37,7 +45,11 @@
       "worktree": "/home/kara/worktrees/boardctl-DOC-43",
       "branch": "wt/DOC-43",
       "seam": "docs/traceability-doctrine.md (new file)",
-      "brief": "/tmp/brief-boardctl-DOC-43.md"
+      "brief": "/tmp/brief-boardctl-DOC-43.md",
+      "product_commit": "39f7d22",
+      "merge_commit": "205e226 (pushed)",
+      "judge_run": ".gitreins/history/2026-12-01/4d169abd (PASS at 205e226; first attempt 89106122 INCOMPLETE ungraded-coverage artifact, clean re-run PASS)",
+      "outcome": "merged+pushed; foreman re-ran the doc's own 8-step validation procedure at the merged tip, all steps match; boardctl complete + task complete PASS"
     }
   ],
   "foreman_direct": [
@@ -45,13 +57,15 @@
       "id": "BT-100",
       "priority": "P3",
       "title": "STORAGE READ-MODEL DECISION",
-      "track": "measurement + decision recording in canonical tree (board row + evidence), no code"
+      "track": "measurement + decision recording in canonical tree (board row + evidence), no code",
+      "outcome": "measured 3 fleet boards (worst: crier 1020 rows = list 0.14s / stats 0.11s / ready 0.14s / render 0.74s); decision JSONL-canonical + in-process graph index recorded; comment-event retain-forever doctrine recorded (BT-099 landed); evidence bt100-storage-decision-2026-12-01.md committed fb2a822; judge 50d6eb03 PASS at fb2a822; row closed in 1d2900e with --repoint-commit to live tip (TR-251); gitreins task complete PASS 5f6cfb26"
     },
     {
       "id": "README-014",
       "priority": "P4",
       "title": "initiatives surface verified against the published current-release asset",
-      "track": "verify-only close against downloaded v0.6.0 asset"
+      "track": "verify-only close against downloaded v0.6.0 asset",
+      "outcome": "downloaded v0.6.0 asset sha256-verified (vcs.revision 5510078); all six README initiatives commands exit 0 on a fresh v0.6.0-init scratch board; make version-check green; BT-092/093 already complete (nothing held open); evidence readme014-initiatives-v060-2026-12-01.md committed fb2a822; judge 1ab0969c PASS at fb2a822; row closed via --repoint-commit; gitreins task complete PASS b55caa82 (degraded reviewer-parse artifact class)"
     }
   ],
   "excluded_not_ready": [
@@ -60,5 +74,11 @@
     "QA-BOARDCTL-019 (P2) fix surface = gitreins judge sandboxing (owning repo, routed re-file)",
     "DF-BOARDCTL-066 (P2) blocked on bunker-mvp disk preflight (external precondition)",
     "QA-BOARDCTL-011/006/010/FOREMAN-2-R2 (P2/P3) fix surface = ~/.hermes/scripts/bunker-qa.sh fleet harness + JIT bunker rerun; qa lane"
-  ]
+  ],
+  "closeout_commits": [
+    "205e226 (merge DOC-43 / last product tip)",
+    "fb2a822 (B1: 3 worker-row closes + evidence + manifest)",
+    "1d2900e (B2: BT-100/README-014 row closes)"
+  ],
+  "status": "CLOSED: 5 rows complete this tick (3 wave workers + 2 foreman-direct), every commit pushed to origin/main (0 unpushed at close)"
 }
