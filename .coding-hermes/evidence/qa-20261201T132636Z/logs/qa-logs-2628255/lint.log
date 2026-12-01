@@ -1,0 +1,49 @@
+panic: file requires newer Go version go1.27 (application built with go1.26) [recovered, repanicked]
+
+goroutine 1801 [running]:
+sync.(*WaitGroup).Go.func1.1()
+	sync/waitgroup.go:251 +0x45
+panic({0x14d31e0?, 0x19273559ec20?})
+	runtime/panic.go:860 +0x13a
+go/types.(*Checker).handleBailout(0x192735594a00, 0x19272f50f9b8)
+	go/types/check.go:473 +0x91
+panic({0x14d31e0?, 0x19273559ec20?})
+	runtime/panic.go:860 +0x13a
+github.com/golangci/golangci-lint/v2/pkg/goanalysis.(*loadingPackage).convertError(0x19272f7ee600, {0x1b52b60?, 0x19273559b500})
+	github.com/golangci/golangci-lint/v2/pkg/goanalysis/runner_loadingpackage.go:478 +0x6c7
+github.com/golangci/golangci-lint/v2/pkg/goanalysis.(*loadingPackage).loadFromSource.func2({0x1b52b60?, 0x19273559b500?})
+	github.com/golangci/golangci-lint/v2/pkg/goanalysis/runner_loadingpackage.go:202 +0x37
+go/types.(*Checker).handleError(0x192735594a00, 0x0, {0x1b53700, 0x19273489e940}, 0x97, {0x192734cd29b0, 0x45}, 0x0)
+	go/types/errors.go:221 +0x442
+go/types.(*error_).report(0x19272f50f738)
+	go/types/errors.go:148 +0x2cc
+go/types.(*Checker).errorf(0x19272d80dbd0?, {0x1b53700, 0x19273489e940}, 0x6?, {0x1853eb2?, 0x1585c40?}, {0x19272f50f840?, 0x19273682b9c0?, 0x4?})
+	go/types/errors.go:243 +0x150
+go/types.(*Checker).initFiles(0x192735594a00, {0x19273145d920, 0x6, 0x19272da80808?})
+	go/types/check.go:421 +0x797
+go/types.(*Checker).checkFiles(0x192735594a00, {0x19273145d920?, 0x6f515b?, 0x16366e0?})
+	go/types/check.go:522 +0x18d
+go/types.(*Checker).Files(0x15844c0?, {0x19273145d920?, 0x192734cc8e40?, 0x5?})
+	go/types/check.go:491 +0x75
+github.com/golangci/golangci-lint/v2/pkg/goanalysis.(*loadingPackage).loadFromSource(0x19272f7ee600, 0x2)
+	github.com/golangci/golangci-lint/v2/pkg/goanalysis/runner_loadingpackage.go:208 +0x73a
+github.com/golangci/golangci-lint/v2/pkg/goanalysis.(*loadingPackage).loadImportedPackageWithFacts(0x19272f7ee600, 0x2)
+	github.com/golangci/golangci-lint/v2/pkg/goanalysis/runner_loadingpackage.go:335 +0xe5
+github.com/golangci/golangci-lint/v2/pkg/goanalysis.(*loadingPackage).loadWithFacts(0x1927301b7da0?, 0x1927301b7ce8?)
+	github.com/golangci/golangci-lint/v2/pkg/goanalysis/runner_loadingpackage.go:315 +0x128
+github.com/golangci/golangci-lint/v2/pkg/goanalysis.(*loadingPackage).analyze(0x19272f7ee600, {0x1b629f0, 0x19272f5a4af0}, 0x19272f7b6620, 0x2, 0x19272f791d50)
+	github.com/golangci/golangci-lint/v2/pkg/goanalysis/runner_loadingpackage.go:74 +0x145
+github.com/golangci/golangci-lint/v2/pkg/goanalysis.(*loadingPackage).analyzeRecursive.func1()
+	github.com/golangci/golangci-lint/v2/pkg/goanalysis/runner_loadingpackage.go:57 +0x188
+sync.(*Once).doSlow(0x0?, 0x0?)
+	sync/once.go:78 +0xac
+sync.(*Once).Do(...)
+	sync/once.go:69
+github.com/golangci/golangci-lint/v2/pkg/goanalysis.(*loadingPackage).analyzeRecursive(0x0?, {0x1b629f0?, 0x19272f5a4af0?}, 0x19272db00620?, 0xffffffffffffffff?, 0x19272db00620?)
+	github.com/golangci/golangci-lint/v2/pkg/goanalysis/runner_loadingpackage.go:45 +0x59
+github.com/golangci/golangci-lint/v2/pkg/goanalysis.(*loadingPackage).analyzeRecursive.func1.1()
+	github.com/golangci/golangci-lint/v2/pkg/goanalysis/runner_loadingpackage.go:51 +0x2b
+sync.(*WaitGroup).Go.func1()
+	sync/waitgroup.go:258 +0x4a
+created by sync.(*WaitGroup).Go in goroutine 1717
+	sync/waitgroup.go:238 +0x73
