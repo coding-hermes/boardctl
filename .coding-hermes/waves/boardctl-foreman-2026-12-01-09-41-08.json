@@ -1,0 +1,30 @@
+{
+  "scheduler_tick_id": "boardctl-foreman-2026-12-01-09-41-08",
+  "project": "boardctl",
+  "created_at": "2026-12-01T09:45:00Z",
+  "wave_budget": 12,
+  "wave_size": 2,
+  "mode": "parallel self-work (foreman-direct, one worktree per row)",
+  "worker_model": "n/a — self-work (api_server unattended surface; worker background dispatch not used)",
+  "independence_rationale": "No depends_on edges between the two rows; disjoint seams: DOC-41 touches README.md only, QA-BOARDCTL-021 touches cmd/boardctl/serve.go + tests only. All other ready P4/P5 rows collide with one of these two seams (README-family rows share README.md; QA-BOARDCTL-008 shares serve.go) or are deferred/routed (BT-094/095, QA-006/009/010/011/018/019/FOREMAN-2-R2, DF-066) or external-harness owned.",
+  "rows": [
+    {
+      "id": "DOC-41",
+      "priority": "P4",
+      "seam": "README.md",
+      "worktree": "/home/kara/worktrees/boardctl-DOC-41",
+      "branch": "wt/DOC-41",
+      "base": "origin/main"
+    },
+    {
+      "id": "QA-BOARDCTL-021",
+      "priority": "P5",
+      "seam": "cmd/boardctl/serve.go + tests",
+      "worktree": "/home/kara/worktrees/boardctl-QA-BOARDCTL-021",
+      "branch": "wt/QA-BOARDCTL-021",
+      "base": "origin/main"
+    }
+  ],
+  "merge_plan": "serial: DOC-41 first, gate (build/vet/test/gofmt + version-check), then QA-BOARDCTL-021 rebase/gate; push origin main after each merge; gitreins judge -> boardctl complete --evidence-run-id -> gitreins task complete per row before the board commit moves HEAD.",
+  "meta_row": "NEVER-DONE (perpetual, stays pending): gates + file >=1 improvement row (uploader-notice row from QA-BOARDCTL-021 AC2 arm) + close >=1 row this tick."
+}
