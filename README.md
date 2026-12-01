@@ -2193,6 +2193,20 @@ the primary cut:
    Never delete and re-push a tag to re-cut a release: that re-drafts the
    published release.
 
+### Decision record durability (RELDOC_PATH)
+
+A cut is not durable until its decision record is tracked in git. The working
+copy lives in `.coding-hermes/audits/` (gitignored by policy), so every release
+record is also committed at `docs/releases/` — `RELDOC_PATH`:
+
+`docs/releases/<releng-tick-id>-v<semver>-release.md`
+
+The records keep their `.coding-hermes/audits/` basenames (e.g.
+`docs/releases/releng-2026-11-09-04-55-09-v0.3.0-release.md`, which serves the
+RELEASE-2026-11-09-01/-02/-03 rows) and are added with a normal `git add` —
+never force-added through the ignore rule. Convention and provenance:
+[docs/releases/RELDOC.md](docs/releases/RELDOC.md).
+
 Scripts read the identity as JSON: `boardctl version --json` prints
 `{"version":"v0.1.11","build":"v0.1.11"}` — `build` is the raw build stamp and
 differs from `version` only when a binary was hand-stamped with a non-tag
