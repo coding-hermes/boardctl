@@ -5,6 +5,9 @@
   "mode": "wave",
   "base": "origin/main",
   "base_sha": "3865589",
+  "started_at": "2026-12-01T11:58:50Z",
+  "finished_at": "2026-12-01T22:48:00Z",
+  "recovered_by": "boardctl-foreman-2026-12-01-22-48-00",
   "independence": "BT-106 touches cmd/boardctl/serve.go + serve_tempsweep*.go (Go); README-006-R2 touches README.md only (docs). No depends_on edge between the rows.",
   "tasks": [
     {

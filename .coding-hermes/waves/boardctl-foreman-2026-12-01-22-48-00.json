@@ -1,0 +1,42 @@
+{
+  "tick_id": "boardctl-foreman-2026-12-01-22-48-00",
+  "project": "boardctl",
+  "wave_budget": 12,
+  "mode": "wave",
+  "base": "origin/main",
+  "base_sha": "9e2b9c6",
+  "independence": "QA-BOARDCTL-023 touches cmd/boardctl/serve.go + serve tests (Go code); RELEASE-2026-12-01-03 is forge release-notes edit + evidence files under .coding-hermes/evidence (no Go, no CHANGELOG.md edit). Disjoint file sets, no depends_on edge between them. RELEASE-2026-12-01-02 (host deploy verification) is read-only verification handled foreman-direct with no worktree, so it cannot collide with either branch.",
+  "tasks": [
+    {
+      "task_id": "QA-BOARDCTL-023",
+      "title": "serve: neutralized/rejected zip entries invisible to HTTP uploader — surface a report notice (BT-027 zeroBoardsNotice pattern)",
+      "execution_repo": "/home/kara/coding-hermes-boardctl",
+      "worktree": "/home/kara/worktrees/coding-hermes-boardctl-QA-BOARDCTL-023",
+      "branch": "wt/QA-BOARDCTL-023",
+      "base": "origin/main",
+      "base_sha": "9e2b9c6",
+      "worker_model": "mimo-v2.6-flash",
+      "worker_provider": "opencode-go",
+      "files": ["cmd/boardctl/serve.go", "cmd/boardctl/serve_test.go"]
+    },
+    {
+      "task_id": "RELEASE-2026-12-01-03",
+      "title": "v0.7.0 release body: publish categorized CHANGELOG notes + Known issues (notes-only)",
+      "execution_repo": "/home/kara/coding-hermes-boardctl",
+      "worktree": "/home/kara/worktrees/coding-hermes-boardctl-RELEASE-2026-12-01-03",
+      "branch": "wt/RELEASE-2026-12-01-03",
+      "base": "origin/main",
+      "base_sha": "9e2b9c6",
+      "worker_model": "mimo-v2.6-flash",
+      "worker_provider": "opencode-go",
+      "files": [".coding-hermes/evidence/RELEASE-2026-12-01-03/release-notes-body.md", ".coding-hermes/evidence/RELEASE-2026-12-01-03/release-verify.txt"]
+    }
+  ],
+  "foreman_track": [
+    {
+      "task_id": "RELEASE-2026-12-01-02",
+      "title": "Deploy drift: install published v0.7.0 assets — verify + close (gitreins task already in_progress from releng tick)",
+      "mode": "verification-only closeout, foreman-direct, no worktree"
+    }
+  ]
+}

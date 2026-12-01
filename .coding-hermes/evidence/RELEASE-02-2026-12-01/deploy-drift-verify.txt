@@ -1,0 +1,44 @@
+RELEASE-2026-12-01-02 — deploy drift re-verification
+Foreman tick: boardctl-foreman-2026-12-01-22-48-00
+Measured: 2026-12-01T22:5xZ at main HEAD 9e2b9c6166a9f5e4f1480d5b1b873eea9f13b0eb (clean tree)
+
+Arm 1 — make install-check RELEASE_TAG=v0.7.0 (rc 0):
+== install-check: deployed /home/kara/.local/bin/boardctl vs release v0.7.0
+install-check: ok version == v0.7.0
+install-check: ok module version == v0.7.0
+install-check: ok vcs.modified=false
+install-check: ok vcs.revision fe86ce1ccddca747afc627aa2a9cb3c778dd8d24 is an ancestor of v0.7.0
+install-check: deployed /home/kara/.local/bin/boardctl matches release v0.7.0
+BEFORE (releng tick boardctl-releng-2026-12-01-19-45-02, row foreman_note): deployed binary was
+boardctl version v0.6.1-0.20261201082132-17b3c04 (from-HEAD build, vcs.revision=17b3c04) — not the
+published v0.6.0 release, 125 commits off the then-published v0.7.0. AFTER (this pass): v0.7.0.
+
+Arm 2 — both deployed copies v0.7.0 and byte-identical to the published asset:
+/home/kara/.local/bin/boardctl version  -> boardctl version v0.7.0
+/home/kara/go/bin/boardctl version      -> boardctl version v0.7.0
+sha256sum (both)                        -> af7ce6fbf2ab1b5a23f300f4cab6e0a8189bd67b4726e5e7e9ee37c368f3490c
+published SHA256SUMS entry              -> af7ce6fbf2ab1b5a23f300f4cab6e0a8189bd67b4726e5e7e9ee37c368f3490c  boardctl_linux_amd64  MATCH
+go version -m /home/kara/.local/bin/boardctl:
+  mod  github.com/coding-hermes/boardctl  v0.7.0
+  build  vcs.revision=fe86ce1ccddca747afc627aa2a9cb3c778dd8d24
+  build  vcs.modified=false
+
+Arm 3 — provenance: installed from PUBLISHED assets per the releng tick (gh release download v0.7.0
++ sha256sum -c, then make install); byte-identity with the published linux_amd64 asset corroborates
+(a from-checkout build at base 9e2b9c6 would embed that revision instead). Not re-executed this pass
+(binary already IS the release artifact); this arm is note-bound to the releng receipt, disclosed.
+
+Arm 4 — QA-BOARDCTL-019 reconciled via audit event 863 (.coding-hermes/board/events.jsonl):
+event_id 863, event_type audit, detail: "Drift resolved: deployed ~/.local/bin/boardctl and
+~/go/bin/boardctl now match published v0.7.0 published asset (sha256 af7ce6fb..., vcs.revision
+fe86ce1c, vcs.modified=false). QA-BOARDCTL-019 reconciled via audit event — QA-BOARDCTL-019 remains
+pending (sandboxing the tier-2 judge is separate owner work). No tag move, no release mutation."
+
+Arm 5 — no tag move / no release mutation:
+git ls-remote --tags origin v0.7.0* -> 036586c65e00de5d655c22b5ddc182939c85d6b9 refs/tags/v0.7.0
+                                     -> fe86ce1ccddca747afc627aa2a9cb3c778dd8d24 refs/tags/v0.7.0^{}
+gh release view v0.7.0 -> isDraft=false, tagName=v0.7.0, 8 assets (7 binaries + SHA256SUMS),
+published 2026-12-01T20:21:01Z (createdAt timestamps all 20:20:58-20:21:01Z).
+CHANGELOG.md unmodified in the repo (clean tree at commit time).
+
+Verdict: all five acceptance arms hold; row closable.
