@@ -717,9 +717,12 @@ type uploadError struct {
 }
 
 // importZip unpacks a zip stream under root with zip-slip guarding (7.2.5:
-// an entry like ../../evil.txt never escapes root; it is rejected with a
-// warning and the report still renders). r is typically a multipart.File
-// (which is an io.ReaderAt) or a *bytes.Reader in tests.
+// a hostile entry like ../../evil.txt never escapes root — safeJoin
+// NEUTRALIZES it by cleaning the path back INTO the extraction root, so the
+// entry is extracted at root/evil.txt rather than dropped; only degenerate
+// names that clean to "/" are rejected, and the report still renders). r is
+// typically a multipart.File (which is an io.ReaderAt) or a *bytes.Reader
+// in tests.
 func importZip(r io.ReaderAt, size int64, root string, sess *uploadSession) *uploadError {
 	zr, err := zip.NewReader(r, size)
 	if err != nil {
@@ -742,8 +745,12 @@ func importZip(r io.ReaderAt, size int64, root string, sess *uploadSession) *upl
 	return nil
 }
 
-// safeJoin cleans name and refuses any path that would land outside root
-// (zip-slip). ok=false means the entry was rejected.
+// safeJoin NEUTRALIZES any path that would land outside root (zip-slip) by
+// cleaning it back inside root: path.Clean("/"+name) collapses ../ chains,
+// so "../../evil.txt" resolves to root/evil.txt — never outside. Entries are
+// therefore redirected, not rejected; ok=false fires only for degenerate
+// names that clean to "/" itself (empty, ".", "..", "/"), which name no file
+// and are refused.
 func safeJoin(root, name string) (string, bool) {
 	p := path.Clean("/" + filepath.ToSlash(name)) // forces absolute, collapses ..
 	if p == "/" {
