@@ -1,6 +1,8 @@
 {
   "scheduler_tick_id": "boardctl-foreman-2026-12-01-03-03-08",
   "created_at_utc": "2026-12-01T03:20:00Z",
+  "dispatch_mode_note": "CLI worker dispatch (hermes chat -q) hit the gateway session.create hang twice at 03:12Z; workers were re-dispatched 03:24Z via the gateway HTTP API per gateway-direct-dispatch (smoke 200). HTTP transport does not bind the requested provider: see seat_disclosure.",
+  "seat_disclosure": "Authorized lane glm-5.3-flash @ opencode-go-2 was quota-failed (HTTP 429 OpenCode GoUsageLimitError, chain record; circuit + 5h window reset ~7h prior) and the CLI seat-binding path was down (session.create hang). Both workers were served by the chain fallback lanes: primary ollama-cloud glm-5.3-flash (+ synthetic GLM-4.7-Flash backing leg logged on the chain). Products were independently gate-verified by the foreman before merge; qualifying failure under the tick's own switch rule.",
   "wave_budget": 12,
   "workers_dispatched": 2,
   "control_checkout": "/home/kara/coding-hermes-boardctl",
@@ -13,11 +15,13 @@
       "title": "serve: upload session roots leak on ungraceful termination",
       "worktree": "/home/kara/worktrees/boardctl-QA-BOARDCTL-020",
       "branch": "wt/QA-BOARDCTL-020",
-      "worker_model": "glm-5.3-flash",
-      "worker_provider": "opencode-go-2",
       "gitreins_task": "QA-BOARDCTL-020",
-      "files_seam": "cmd/boardctl/serve.go + new regression test (serve temp-root lifecycle)",
-      "premise_live": "29703 boardctl-serve-* roots in TMPDIR at dispatch (grown from 23,673 at filing)"
+      "dispatch_session": "124d4e5b-0915-4621-b6a (api_server, api_server gateway HTTP)",
+      "product_commit": "c690b957f3f41eb5add90c9a352c832ac015edfe",
+      "merge_commit": "ae3f8f72cc23ff7cec311e6d44f90347114a7861",
+      "judge_run": ".gitreins/history/2026-12-01/557cfb36",
+      "judge_result": "PASS (pass_class degraded: self-review parse artifact; tier1/tier2/fix_verification true; graded ae3f8f7, fp 888ea3f7)",
+      "outcome": "merged+pushed, CI GREEN both workflows at exact tip"
     },
     {
       "id": "RELEASE-2026-11-09-05",
@@ -25,19 +29,21 @@
       "title": "releng cut record lands in a gitignored path (.gitignore .coding-hermes/audits/)",
       "worktree": "/home/kara/worktrees/boardctl-RELEASE-2026-11-09-05",
       "branch": "wt/RELEASE-2026-11-09-05",
-      "worker_model": "glm-5.3-flash",
-      "worker_provider": "opencode-go-2",
       "gitreins_task": "RELEASE-2026-11-09-05",
-      "files_seam": "new tracked RELDOC_PATH under docs/ + repo release doc pointer; no product code",
-      "premise_live": "v0.3.0 cut record sits untracked at .coding-hermes/audits/releng-2026-11-09-04-55-09-v0.3.0-release.md; .gitignore ignores .coding-hermes/audits/"
+      "dispatch_session": "7daf4d80-f172-4566-be5 (api_server gateway HTTP)",
+      "product_commit": "4d8139de7bf7de9072484e44e69c3954d478512e",
+      "merge_commit": "c540998 (included in pushed be59d3e)",
+      "judge_run": ".gitreins/history/2026-12-01/a7a938da",
+      "judge_result": "PASS (pass_class degraded: reviewer parse artifact; graded be59d3e, fp fbec4709); task-complete re-grade 2056d0e8 PASS at ae3f8f7",
+      "outcome": "merged+pushed, CI GREEN both workflows at exact tip"
     }
   ],
   "foreman_direct": [
     {
       "id": "BT-102",
       "title": "INITIATIVE BACKFILL",
-      "track": "board-only (canonical tree, while workers run)",
-      "premise_live": "21/21 dep-carrying rows on this board carry no initiative key"
+      "track": "board-only (canonical tree)",
+      "outcome": "15 rows tagged across 6 arcs; 6 ambiguous rows untagged with notes (judge f429887d caught missed BT-071, remediated 6308591); census .coding-hermes/evidence/BT-102-2026-12-01/; judge rounds f429887d FAIL -> 1bb54f12 PASS (graded be59d3e, fp c40d2f81); task complete + re-grade 1f0b41f0 PASS"
     }
   ],
   "excluded_owner_gated": [
@@ -46,5 +52,6 @@
     "DF-BOARDCTL-066 (P2, deferred, external bunker precondition)",
     "QA-BOARDCTL-011 (P2, deferred, routed bunker-foreman)",
     "QA-BOARDCTL-019 (P2, deferred, routed re-file-to-owning-repo)"
-  ]
+  ],
+  "finished_at": "2026-12-01T04:30:00Z"
 }

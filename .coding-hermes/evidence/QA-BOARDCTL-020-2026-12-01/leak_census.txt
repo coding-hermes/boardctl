@@ -1,0 +1,5 @@
+# /mnt/ssd/tmp
+total=31824	pid_stamped=31824	legacy=0
+# /tmp
+total=0	pid_stamped=0	legacy=0
+# snapshot 2026-12-01T04:17:31Z; host = fleet QA host; 29,703 at wave dispatch (03:12Z); after ae3f8f7 (merged), new serve processes stamp owning pid (boardctl-serve-<pid>-<suffix>) and sweep orphans at startup
