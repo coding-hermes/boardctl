@@ -847,3 +847,5 @@
 {"id":844,"timestamp":"2026-12-01 05:41:12","event_type":"task_completed","task_id":"QA-BOARDCTL-013","actor":"foreman","tick_number":null,"detail":"{\"status\":\"complete\",\"evidence_run_id\":\"c7a31e72\"}"}
 {"id":845,"timestamp":"2026-12-01 05:51:50","event_type":"task_completed","task_id":"QA-BOARDCTL-007","actor":"foreman","tick_number":null,"detail":"{\"status\":\"complete\",\"evidence_run_id\":\"d9216e6e\"}"}
 {"id":846,"timestamp":"2026-12-01 06:08:30","event_type":"task_completed","task_id":"DOC-43","actor":"foreman","tick_number":null,"detail":"{\"status\":\"complete\",\"evidence_run_id\":\"4d169abd\"}"}
+{"id":847,"timestamp":"2026-12-01 06:23:33","event_type":"task_completed","task_id":"BT-100","actor":"foreman","tick_number":null,"detail":"{\"status\":\"complete\",\"evidence_run_id\":\"50d6eb03\"}"}
+{"id":848,"timestamp":"2026-12-01 06:23:33","event_type":"task_completed","task_id":"README-014","actor":"foreman","tick_number":null,"detail":"{\"status\":\"complete\",\"evidence_run_id\":\"1ab0969c\"}"}
