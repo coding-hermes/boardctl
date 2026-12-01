@@ -2078,6 +2078,12 @@ outside any checkout, a commit rebased away, or a missing git binary all mean
 silent skip. Set `BOARDCTL_SKIP_FRESHNESS=1` to suppress the warning (the
 warning line itself names this switch).
 
+A delta between the stamp and HEAD that touches NO path outside
+`.coding-hermes/` (board-only commits, or empty commits) also stays silent:
+`make build` there reproduces the stamped binary byte for byte, so the
+rebuild remedy could not change anything (QA-BOARDCTL-013 — most of this
+repo's commit history is board-only deltas).
+
 ### Go toolchain policy
 
 The toolchain requirement is authoritative in `go.mod`: `go.mod` declares `go 1.26.10`,
