@@ -32,7 +32,10 @@
       "base_sha": "3865589",
       "worker_model": "mimo-v2.6-flash",
       "worker_provider": "opencode-go",
-      "files": ["README.md"]
+      "files": ["README.md"],
+      "outcome": "LANDED. Product 0da15ee (README.md +59/-10), merge a61b974, pushed; CI success on a61b974. Judge run dfba2942 Overall PASS (pass_class=degraded, second-pass reviewer empty-reply leg, disclosed). Foreman re-ran every documented command + both negative controls (transcript .coding-hermes/evidence/README-006-R2-2026-12-01/foreman-verify.txt). Row closed complete.",
+      "worker_session": "73d441c3-28ff-40 (gateway HTTP /v1/responses)",
+      "seat_served": "glm-5.3-flash @ zai-glm-default (requested lane refused 3x with HTTP 429 'Too many concurrent runs (max 75)')"
     }
   ]
 }
