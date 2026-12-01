@@ -19,7 +19,11 @@
 //   - a .git directory (or worktree gitfile) is found walking up from cwd,
 //   - git is available and answers,
 //   - the stamp resolves in HEAD's history (git merge-base --is-ancestor),
-//   - the stamp is not HEAD itself.
+//   - the stamp is not HEAD itself,
+//   - the delta between the stamp and HEAD touches at least one path OUTSIDE
+//     .coding-hermes/ (QA-BOARDCTL-013: a board-only delta — or an empty
+//     commit delta — rebuilds to a byte-identical binary, so a rebuild
+//     warning there would be a false positive and stays silent).
 //
 // A release binary run outside any checkout, a commit rebased away, or a
 // missing git binary therefore degrade to silence — the gate can never turn
@@ -86,6 +90,17 @@ func Check(binaryCommit string, cwd string, stderr io.Writer) {
 	// any failure here degrades to silence.
 	head := headOf(git, cwd)
 	if head == "" {
+		return
+	}
+	// QA-BOARDCTL-013: the delta between the stamp and HEAD must touch at
+	// least one path outside .coding-hermes/ — a board-only delta produces
+	// the identical binary on `make build`, so prescribing a rebuild there
+	// cannot change anything and the warning would be a false positive
+	// (most of this repo's commit history is board-only deltas). An empty
+	// path list (board-only files, or an empty commit) stays silent. A
+	// probe failure ALSO degrades to silence, like every other git probe
+	// in this gate.
+	if sourceDelta(git, root, strings.TrimSpace(binaryCommit)) == "" {
 		return
 	}
 	n := missingCommits(git, cwd, binaryCommit)
@@ -158,6 +173,17 @@ func isAncestor(git, cwd, sha string) bool {
 // headOf resolves the current HEAD sha, "" on any failure.
 func headOf(git, cwd string) string {
 	return strings.TrimSpace(runGitOut(git, cwd, "rev-parse", "HEAD"))
+}
+
+// sourceDelta returns the paths (one per line) that the delta between the
+// binary's stamp and HEAD touches, EXCLUDING .coding-hermes/:
+// `git diff --name-only <sha>..HEAD -- . ':(exclude).coding-hermes'`, run at
+// the checkout root so the pathspec is rooted at the same place .git was
+// found (the launch cwd may be a subdirectory). "" covers both answers the
+// gate treats identically — no non-board path in the delta, or a probe
+// failure — and means silence.
+func sourceDelta(git, root, sha string) string {
+	return runGitOut(git, root, "diff", "--name-only", sha+"..HEAD", "--", ".", ":(exclude).coding-hermes")
 }
 
 // missingCommits counts the commits HEAD carries that the binary's commit

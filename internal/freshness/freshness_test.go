@@ -2,10 +2,12 @@ package freshness
 
 import (
 	"bytes"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"sync/atomic"
 	"testing"
 )
 
@@ -38,12 +40,35 @@ func initRepo(t *testing.T, dir string) string {
 	return gitRun(t, dir, "rev-parse", "HEAD")
 }
 
-// commitMore adds one empty commit on top and returns the new HEAD sha.
+// commitMore adds one commit on top. Since QA-BOARDCTL-013 a delta with no
+// source paths (board-only files — and EMPTY commits in particular) is
+// freshness-silent: `make build` there reproduces the stamped binary byte
+// for byte. The "stale binary" fixtures therefore commit a SOURCE file
+// (src/c<N>.go), so the staleness they exercise is the kind a rebuild
+// actually fixes. Returns the new HEAD sha.
 func commitMore(t *testing.T, dir string) string {
 	t.Helper()
-	gitRun(t, dir, "commit", "--allow-empty", "-q", "-m", "c2")
+	n := atomic.AddInt64(&fixtureSeq, 1)
+	name := fmt.Sprintf("src/c%d.go", n)
+	sub(t, dir, name, fmt.Sprintf("package p // fixture change %d\n", n))
+	gitRun(t, dir, "add", name)
+	gitRun(t, dir, "commit", "-q", "-m", fmt.Sprintf("c%d", n))
 	return gitRun(t, dir, "rev-parse", "HEAD")
 }
+
+// commitEmpty adds one --allow-empty commit on top: the delta's path list is
+// EMPTY, so under the QA-BOARDCTL-013 rule it is freshness-silent like a
+// board-only delta. Only tests that pin that rule use it.
+func commitEmpty(t *testing.T, dir string) string {
+	t.Helper()
+	n := atomic.AddInt64(&fixtureSeq, 1)
+	gitRun(t, dir, "commit", "--allow-empty", "-q", "-m", fmt.Sprintf("empty%d", n))
+	return gitRun(t, dir, "rev-parse", "HEAD")
+}
+
+// fixtureSeq gives the fixture commits unique file names / messages across
+// the package's tests.
+var fixtureSeq int64
 
 // sub writes a file under dir/rel (creating parent dirs) and returns its
 // path. Use a rel path with a basename to exercise subdirectory cwd probes
