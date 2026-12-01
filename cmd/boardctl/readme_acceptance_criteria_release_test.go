@@ -10,10 +10,10 @@ import (
 	"github.com/coding-hermes/boardctl/internal/versioncheck"
 )
 
-// TestREADMEAcceptanceCriteriaPublishedReleaseContract keeps the published
-// release contract distinct from the current source contract. The source and
-// help tests may continue to document the flag, but README examples must not
-// imply that the v0.1.11 asset accepts it.
+// TestREADMEAcceptanceCriteriaPublishedReleaseContract keeps the v0.1.11
+// limitation labelled as history. The flag shipped in v0.2.0, so README must
+// not claim that the published release rejects it; the historical wording
+// names v0.1.11-and-earlier as the rejecting versions.
 func TestREADMEAcceptanceCriteriaPublishedReleaseContract(t *testing.T) {
 	cwd, err := os.Getwd()
 	if err != nil {
@@ -74,29 +74,39 @@ func TestREADMEAcceptanceCriteriaPublishedReleaseContract(t *testing.T) {
 	}
 	section := doc[sectionStart : sectionStart+len("## Acceptance criteria (DF-BOARDCTL-50)")+sectionEnd]
 
+	// README-013: the flag shipped in v0.2.0, so this section's wording must be
+	// HISTORICAL — v0.1.11 and earlier reject the flag; the published release
+	// accepts it. (Live proof: both fenced examples run verbatim against the
+	// published release asset; see the README-013 evidence run.)
 	for _, want := range []string{
-		"Current HEAD and the next release add `--acceptance-criteria TEXT`",
-		"The published v0.1.11 asset does not accept this flag",
-		"do not use these examples with v0.1.11",
+		"v0.1.11 and earlier reject",
+		"since v0.2.0",
 	} {
 		if !strings.Contains(section, want) {
-			t.Errorf("README acceptance-criteria section missing release-contract wording %q", want)
+			t.Errorf("README acceptance-criteria section missing historical-labelling wording %q", want)
 		}
 	}
 
-	// This was the contradictory claim that caused README-012: it presents
-	// the source flag as available without distinguishing the published asset.
+	// The v0.1.11-era CURRENT-TENSE claims are false statements about the
+	// published release; they must not survive anywhere in the README.
 	for _, forbidden := range []string{
+		"SOURCE BUILD / NEXT RELEASE ONLY",
+		"The published v0.1.11 asset does not accept this flag",
+		"do not use these examples with v0.1.11",
+		"Published v0.1.11 limitation",
 		"Both verbs now take `--acceptance-criteria TEXT`:",
-		"sanctioned write path for the field, so never hand-edit tasks.jsonl for it.",
+		"sanctioned write path for current HEAD/next-release builds",
 	} {
 		if strings.Contains(doc, forbidden) {
-			t.Errorf("README still contains the pre-release contradiction %q", forbidden)
+			t.Errorf("README still contains the stale v0.1.11-era claim %q", forbidden)
 		}
 	}
 
-	// The command examples in the Usage section must carry the same explicit
-	// source-build/next-release qualification as the current source feature.
+	// The Usage acceptance-criteria examples are unqualified on purpose now:
+	// the published release runs them as written. They must not regain the
+	// stale source-build qualification, and must still show both examples
+	// (three --acceptance-criteria mentions each: note, feature description,
+	// command).
 	usageStart := strings.Index(doc, "## Usage")
 	if usageStart < 0 {
 		t.Fatal("README has no Usage section")
@@ -106,10 +116,10 @@ func TestREADMEAcceptanceCriteriaPublishedReleaseContract(t *testing.T) {
 		t.Fatal("README Usage section has no closing heading")
 	}
 	usage := doc[usageStart : usageStart+len("## Usage")+usageEnd]
-	if strings.Count(usage, "SOURCE BUILD / NEXT RELEASE ONLY") != 2 {
-		t.Fatalf("README Usage acceptance-criteria examples have %d release qualifiers, want 2", strings.Count(usage, "SOURCE BUILD / NEXT RELEASE ONLY"))
+	if strings.Count(usage, "SOURCE BUILD / NEXT RELEASE ONLY") != 0 {
+		t.Fatalf("README Usage still carries %d stale source-build qualifiers, want 0", strings.Count(usage, "SOURCE BUILD / NEXT RELEASE ONLY"))
 	}
 	if strings.Count(usage, "--acceptance-criteria") != 6 {
-		t.Fatalf("README Usage acceptance-criteria mentions = %d, want 6 (three per qualified example: note, feature description, command)", strings.Count(usage, "--acceptance-criteria"))
+		t.Fatalf("README Usage acceptance-criteria mentions = %d, want 6 (three per example: note, feature description, command)", strings.Count(usage, "--acceptance-criteria"))
 	}
 }
