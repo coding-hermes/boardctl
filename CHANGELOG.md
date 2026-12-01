@@ -1,5 +1,54 @@
 # Changelog
 
+## v0.7.0 — 2026-12-01
+
+This release contains 124 commits since v0.6.0 (114 non-merge, 13 material +
+2 product-path follow-up sweep commits), summarized by the commit categories
+below. The cited short SHAs are taken directly from the release range
+(`git log v0.6.0..HEAD --oneline`).
+
+### Features
+
+- Board subtasks, comments and decomposition metadata (BT-099) (`ccd6338`):
+  rows can carry parent/subtask edges, discussion threads, and decomposition
+  bookkeeping, with the CLI/HTTP surfaces and doctrine gates following the
+  typed-row invariant.
+- `create --deliver / --deliver-mode` routing hints on board rows (CF-530)
+  (`3597404`): rows can record the lane they should be delivered to, consumed
+  by the delivery dispatcher.
+
+### Fixes
+
+- Deployed-install safety: `make install` refuses without staged release
+  assets — no from-HEAD fallback (RELEASE-2026-11-16-02) (`fdd8234`).
+- serve: a same-identity zip upload no longer shadows the `-C` board in
+  `/api/boards` (QA-BOARDCTL-015) (`0d5a407`).
+- Keys/doctrine: sanction the project canon key (BT-104) (`b06eb10`) and the
+  singular initiative key (DF-BOARDCTL-061) (`0047514`).
+- Metadata gates made fail-closed and symmetric: `decompose` warns on
+  untyped-parent metadata (DF-BOARDCTL-063) (`9676d1d`), `create --meta` on an
+  untyped row refuses like `update` (DF-BOARDCTL-064) (`725fd3f`), and
+  `create` warns on undeclared metadata keys, symmetric with `update`
+  (DF-BOARDCTL-58) (`f23a2aa`).
+- Evidence: `task_completed` event detail carries the evidence run id
+  (BT-105) (`ff3e129`).
+- Evidence gate: refuse `--record-debt` against a foreign reader-schema
+  baseline (INT-CI-746) (`8c7e0e2`).
+- Test-infra: the CF-530 CLI test builds its own binary in-test, no prebuilt
+  `../../bin/boardctl` requirement (INT-CI-747) (`4ff2ac0`).
+
+### Orphan temp sweeps (BT-106 / QA-BOARDCTL-020)
+
+- serve: sweep orphaned `boardctl-serve-*` upload temp roots at serve start
+  (`c690b95`) and at in-process server construction (`b0b3bd`), closing the
+  leak where one in-process upload cell roots per process accumulated orphaned
+  temp dirs.
+
+### Performance
+
+- Fuse first-value JSONL decode via caller-supplied `InputOffset`
+  (PERF-002) (`8256c01`): `ParseRow` no longer pays a redundant probe decode.
+
 ## v0.6.0 — 2026-11-22
 
 This release contains 121 commits since v0.5.0 (114 non-merge, 13 material),
