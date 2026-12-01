@@ -153,16 +153,10 @@ boardctl -C ~/myproject create --id FEAT-2 --title "Add caching" \
 boardctl -C ~/myproject create --id FEAT-3 --title "Add jitter" \
     --complexity 2 --depends-on FEAT-1,FEAT-2
 
-# update a task row (status flip + completion event; --commit-hash stays on
-# the task row — the header drift pointer only moves via `header --set-last-commit`).
-# Completion provenance is enforced at the write layer (BOARD-GUARD-003/TR-251):
-# --commit-hash must be a FULL 40- or 64-hex commit id that RESOLVES in this
-# repository — abbreviations like abc1234 and symbolic refs like HEAD are
-# refused — and --evidence-run-id must name an existing
-# .gitreins/history/<date>/<run-id>/ run whose verdict.json grades THIS task
-# and THIS commit. "$(git rev-parse HEAD)" stamps the current HEAD commit.
-boardctl -C ~/myproject update FEAT-1 --status complete --commit-hash "$(git rev-parse HEAD)" \
-    --guard PASS --ci GREEN --summary "retry added (+80/-12)" --evidence-run-id qa-run-1
+# update a task row (each flag updates only its named field). A completion is
+# provenance-checked — the status flip plus a real evidence run — and is
+# documented in "Completing a task: the evidence run is a real directory"
+# below.
 # BT-060: --title rewrites a row's title in place (with the task_updated event)
 boardctl -C ~/myproject update FEAT-1 --title "Add retry with backoff"
 boardctl -C ~/myproject update FEAT-1 --worktree /home/me/wt/ft-1 \
@@ -317,6 +311,49 @@ boardctl -C ~/myproject show DF-EX-101 --json   # the thread as a stable array:
 boardctl -C ~/myproject import export.json --dry-run --renumber   # preview
 boardctl -C ~/myproject import export.json --renumber             # apply
 ```
+
+### Completing a task: the evidence run is a real directory (TR-251)
+
+`update --status complete` is a provenance-checked write, not just a status
+flip (BOARD-GUARD-003/TR-251). Both identifiers must be REAL, or the write
+is refused with exit 1:
+
+- `--commit-hash` must be a **FULL 40- or 64-hex commit id that RESOLVES in
+  this repository**. Abbreviations such as `abc1234` and symbolic refs such
+  as `HEAD` are refused. `"$(git rev-parse HEAD)"` stamps the current HEAD
+  commit.
+- `--evidence-run-id` must name an **existing
+  `.gitreins/history/<date>/<run-id>/` directory** whose `verdict.json`
+  grades THIS task and THIS commit. A bare token that names no such
+  directory (`qa-run-1`) is refused.
+
+The run directory is a precondition, so create it before the completion.
+This fence is setup, not boardctl — it `cd`s into the repo, so the paths are
+the ones the completion below uses (the mechanical README-fence gate skips
+fences like this and logs the reason):
+
+```bash
+cd ~/myproject
+mkdir -p .gitreins/history/$(date +%F)/qa-run-1
+cat > .gitreins/history/$(date +%F)/qa-run-1/verdict.json <<EOF
+{"task_id":"FEAT-1","commit":"$(git rev-parse HEAD)","passed":true}
+EOF
+```
+
+Then run the completion against that run — `FEAT-1` is the row created
+earlier in this section, and both sides stamp the current HEAD (with no
+commit in between; if you do commit, re-run the setup so the verdict grades
+the commit you are stamping):
+
+```bash
+boardctl -C ~/myproject show FEAT-1
+boardctl -C ~/myproject update FEAT-1 --status complete --commit-hash "$(git rev-parse HEAD)" \
+    --guard PASS --ci GREEN --summary "retry added (+80/-12)" --evidence-run-id qa-run-1
+```
+
+A second identical completion exits 0, leaves the row unchanged, and appends
+no second `task_completed` event. `--commit-hash` stays on the task row; the
+header drift pointer only moves via `header --set-last-commit`.
 
 ### Umbrella repos — a unified view over linked child boards (BT-078)
 
@@ -1594,6 +1631,18 @@ Both `create` and `update` accept three first-class fields for that:
 | `--worktree PATH` | `worktree` | string | absolute path of the git worktree the task is built in |
 | `--branch NAME` | `branch` | string | that worktree's git branch, e.g. `wt/cht-031` |
 | `--session ID` | `sessions` | array of strings | Hermes session id(s) that worked the row — repeatable |
+
+This completion needs its own evidence run too (TR-251 — see "Completing a
+task: the evidence run is a real directory" above), so create `qa-run-2`
+for `FEAT-2` first. Like the earlier setup fence, this one is not boardctl:
+
+```bash
+cd ~/myproject
+mkdir -p .gitreins/history/$(date +%F)/qa-run-2
+cat > .gitreins/history/$(date +%F)/qa-run-2/verdict.json <<EOF
+{"task_id":"FEAT-2","commit":"$(git rev-parse HEAD)","passed":true}
+EOF
+```
 
 ```bash
 boardctl -C ~/myproject create --id FEAT-2 --title "Add caching" \
