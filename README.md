@@ -999,14 +999,14 @@ boardctl -C ~/myproject event --type audit --tick 44 --task-id BT-042 \
 
 `event --type` is vocabulary-checked: the CLI refuses unknown values with
 exit 1 and a `not in vocabulary` error that enumerates the set — the same
-18 values below, enforced at the write path (and on `import`) by
+20 values below, enforced at the write path (and on `import`) by
 `internal/board`'s `EventTypeVocabulary`. There is no free-form escape
 hatch for new writes. Legacy free-form `event_type` rows already on a
 board are NOT flagged by `validate` — the vocabulary restricts new writes
 only. An omitted `--type` is refused too (no default), with the allowed
 values in the error message.
 
-The 18 allowed values, grouped by lifecycle stage:
+The 20 allowed values, grouped by lifecycle stage:
 
 **Board lifecycle** — events about the board file itself:
 
@@ -1019,8 +1019,14 @@ completion:
 
 ```
 task_added, task_created, task_dispatched, task_started,
-task_updated, task_evidence, task_completed, task_verified
+task_updated, task_evidence, task_completed, task_verified,
+task_type_changed, comment
 ```
+
+`task_type_changed` is appended by `update <id> --type <slug>`
+whenever a row's type changes; its detail carries
+`{"old_type","new_type"}`. `comment` is the human-chatter event class
+appended by `comment` only (it never bumps `ticks_total`).
 
 **Operational** — board-run bookkeeping that is not tied to one task row:
 
@@ -1038,9 +1044,9 @@ boardctl -C ~/myproject event --type tick --tick 42 --detail-text 'tick 42 summa
 
 ```
 boardctl: event type "bogus" not in vocabulary {audit,board_bootstrap,
-board_init,board_migration,dogfood,e2e_verified,idle,spec_created,
+board_init,board_migration,comment,dogfood,e2e_verified,idle,spec_created,
 task_added,task_completed,task_created,task_dispatched,task_evidence,
-task_started,task_updated,task_verified,tick,worker_dispatched} — use one
+task_started,task_type_changed,task_updated,task_verified,tick,worker_dispatched} — use one
 of the enumerated event_type values
 ```
 
