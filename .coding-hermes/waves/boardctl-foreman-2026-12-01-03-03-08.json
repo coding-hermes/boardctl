@@ -1,0 +1,50 @@
+{
+  "scheduler_tick_id": "boardctl-foreman-2026-12-01-03-03-08",
+  "created_at_utc": "2026-12-01T03:20:00Z",
+  "wave_budget": 12,
+  "workers_dispatched": 2,
+  "control_checkout": "/home/kara/coding-hermes-boardctl",
+  "base_ref": "origin/main",
+  "base_sha": "0f9db69",
+  "rows": [
+    {
+      "id": "QA-BOARDCTL-020",
+      "priority": "P3",
+      "title": "serve: upload session roots leak on ungraceful termination",
+      "worktree": "/home/kara/worktrees/boardctl-QA-BOARDCTL-020",
+      "branch": "wt/QA-BOARDCTL-020",
+      "worker_model": "glm-5.3-flash",
+      "worker_provider": "opencode-go-2",
+      "gitreins_task": "QA-BOARDCTL-020",
+      "files_seam": "cmd/boardctl/serve.go + new regression test (serve temp-root lifecycle)",
+      "premise_live": "29703 boardctl-serve-* roots in TMPDIR at dispatch (grown from 23,673 at filing)"
+    },
+    {
+      "id": "RELEASE-2026-11-09-05",
+      "priority": "P3",
+      "title": "releng cut record lands in a gitignored path (.gitignore .coding-hermes/audits/)",
+      "worktree": "/home/kara/worktrees/boardctl-RELEASE-2026-11-09-05",
+      "branch": "wt/RELEASE-2026-11-09-05",
+      "worker_model": "glm-5.3-flash",
+      "worker_provider": "opencode-go-2",
+      "gitreins_task": "RELEASE-2026-11-09-05",
+      "files_seam": "new tracked RELDOC_PATH under docs/ + repo release doc pointer; no product code",
+      "premise_live": "v0.3.0 cut record sits untracked at .coding-hermes/audits/releng-2026-11-09-04-55-09-v0.3.0-release.md; .gitignore ignores .coding-hermes/audits/"
+    }
+  ],
+  "foreman_direct": [
+    {
+      "id": "BT-102",
+      "title": "INITIATIVE BACKFILL",
+      "track": "board-only (canonical tree, while workers run)",
+      "premise_live": "21/21 dep-carrying rows on this board carry no initiative key"
+    }
+  ],
+  "excluded_owner_gated": [
+    "BT-094 (P1, deferred, owner Bane/hermes infra, defer_review_by 2026-12-13)",
+    "BT-095 (P2, deferred, routed support-agent)",
+    "DF-BOARDCTL-066 (P2, deferred, external bunker precondition)",
+    "QA-BOARDCTL-011 (P2, deferred, routed bunker-foreman)",
+    "QA-BOARDCTL-019 (P2, deferred, routed re-file-to-owning-repo)"
+  ]
+}
