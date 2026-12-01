@@ -607,6 +607,15 @@ func TitlePriorityTokens(title string) []string {
 // validateEvents parses events.jsonl: parse errors are errors; numeric ids
 // must ascend with tolerated gaps (duplicates and non-numeric/missing ids are
 // itemized warnings — live boards carry benign legacy rows of both kinds).
+//
+// QA-BOARDCTL-007: --skip-bad-lines now covers events.jsonl the way it covers
+// tasks.jsonl (DF-BOARDCTL-9) and the way `show --events --skip-bad-lines`
+// already degraded events: the tolerant pass keeps validating every event
+// line that parses, and each unparseable line is itemized as an error finding
+// naming events.jsonl and its 1-based line. The command still fails (the
+// skipped line is an error finding) and the SKIPPED-LINES evidence block
+// still rides stderr — degraded with evidence, never silent, never clean.
+// Without the flag the fail-closed scan is byte-identical to before.
 func (b *Board) validateEvents(rep *Report) error {
 	lines, err := ReadJSONLLines(b.eventsPath)
 	if err != nil {
@@ -617,7 +626,9 @@ func (b *Board) validateEvents(rep *Report) error {
 	haveLast := false
 	seen := map[int64]int{}
 	count := 0
-	ierr := IterParsed(lines, func(row *Row, idx int, _ []byte) error {
+	// validateEventRow itemizes one salvageable event row (shared by the
+	// default and the QA-BOARDCTL-007 tolerant scan).
+	validateEventRow := func(row *Row, idx int) {
 		count++
 		id, isInt := row.Int("id")
 		switch {
@@ -628,7 +639,7 @@ func (b *Board) validateEvents(rep *Report) error {
 		default:
 			if prev, dup := seen[id]; dup {
 				rep.Add("warn", "events.jsonl line %d: duplicate event id %d (also line %d) — benign legacy duplicates exist on live boards", idx+1, id, prev)
-				return nil // duplicates are warned, not ordering errors
+				return // duplicates are warned, not ordering errors
 			}
 			seen[id] = idx + 1
 			if haveLast && id < lastID {
@@ -639,10 +650,29 @@ func (b *Board) validateEvents(rep *Report) error {
 				haveLast = true
 			}
 		}
-		return nil
-	})
-	if ierr != nil {
-		rep.Add("error", "events.jsonl: %v", ierr)
+	}
+	if b.SkipBad {
+		// QA-BOARDCTL-007: the tolerant scan keeps validating every event
+		// row that parses; each unparseable line rides the board's
+		// skipped-line evidence and is itemized below as an error finding,
+		// matching the tasks.jsonl path (DF-BOARDCTL-9).
+		b.iterParsedTolerant(lines, b.eventsPath, func(row *Row, idx int, _ []byte) error {
+			validateEventRow(row, idx)
+			return nil
+		})
+	} else {
+		ierr := IterParsed(lines, func(row *Row, idx int, _ []byte) error {
+			validateEventRow(row, idx)
+			return nil
+		})
+		if ierr != nil {
+			rep.Add("error", "events.jsonl: %v", ierr)
+		}
+	}
+	for _, s := range b.SkippedLines() {
+		if s.Path == b.eventsPath {
+			rep.Add("error", "events.jsonl line %d: SKIPPED unparseable event — %s (reads need --skip-bad-lines)", s.Line, s.Err)
+		}
 	}
 	rep.Events = count
 	return nil
