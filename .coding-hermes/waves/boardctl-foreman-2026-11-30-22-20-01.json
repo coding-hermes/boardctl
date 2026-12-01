@@ -9,6 +9,7 @@
   "base_sha": "3d55e0b",
   "worker_model": "glm-5.3-flash",
   "worker_provider": "opencode-go-2",
+  "worker_provider_correction": "opencode-go-2 failed session.create 3x/3 and its one admitted session billed a morph seat; actual served lane was glm-5.3-flash@zai-glm-default (seat-verified from state.db session_model_usage). Correction authored 2026-12-01 during landing.",
   "workers": [
     {
       "task": "PERF-002",
