@@ -1,0 +1,35 @@
+{
+  "tick_id": "boardctl-foreman-2026-12-01-11-58-50",
+  "project": "boardctl",
+  "wave_budget": 12,
+  "mode": "wave",
+  "base": "origin/main",
+  "base_sha": "3865589",
+  "independence": "BT-106 touches cmd/boardctl/serve.go + serve_tempsweep*.go (Go); README-006-R2 touches README.md only (docs). No depends_on edge between the rows.",
+  "tasks": [
+    {
+      "task_id": "BT-106",
+      "title": "serve orphan sweep covers in-process root creators (go-test upload cells)",
+      "execution_repo": "/home/kara/coding-hermes-boardctl",
+      "worktree": "/home/kara/worktrees/boardctl-BT-106",
+      "branch": "wt/BT-106",
+      "base": "origin/main",
+      "base_sha": "3865589",
+      "worker_model": "mimo-v2.6-flash",
+      "worker_provider": "opencode-go",
+      "files": ["cmd/boardctl/serve.go", "cmd/boardctl/serve_tempsweep.go", "cmd/boardctl/serve_tempsweep_test.go", "cmd/boardctl/serve_test.go"]
+    },
+    {
+      "task_id": "README-006-R2",
+      "title": "README completion example is runnable (full-hex commit + existing evidence run dir)",
+      "execution_repo": "/home/kara/coding-hermes-boardctl",
+      "worktree": "/home/kara/worktrees/boardctl-README-006-R2",
+      "branch": "wt/README-006-R2",
+      "base": "origin/main",
+      "base_sha": "3865589",
+      "worker_model": "mimo-v2.6-flash",
+      "worker_provider": "opencode-go",
+      "files": ["README.md"]
+    }
+  ]
+}
