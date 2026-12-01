@@ -859,3 +859,4 @@
 {"id":856,"timestamp":"2026-12-01 12:19:11","event_type":"audit","task_id":"BT-106","actor":"foreman","tick_number":186,"detail":"{\"wave\":\"boardctl-foreman-2026-12-01-11-58-50\",\"tasks\":[\"BT-106\",\"README-006-R2\"],\"mode\":\"wave\",\"budget\":12,\"base_sha\":\"3865589\"}"}
 {"id":857,"timestamp":"2026-12-01 13:27:41","event_type":"task_completed","task_id":"BT-106","actor":"foreman","tick_number":null,"detail":"{\"status\":\"complete\",\"evidence_run_id\":\"970430d3\"}"}
 {"id":858,"timestamp":"2026-12-01 14:24:43","event_type":"task_completed","task_id":"README-006-R2","actor":"foreman","tick_number":null,"detail":"{\"status\":\"complete\",\"evidence_run_id\":\"dfba2942\"}"}
+{"id":859,"timestamp":"2026-12-01 15:07:42","event_type":"task_completed","task_id":"README-021","actor":"foreman","tick_number":null,"detail":"{\"status\":\"complete\",\"evidence_run_id\":\"0d2c4144\"}"}
