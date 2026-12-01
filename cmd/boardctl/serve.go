@@ -112,7 +112,12 @@ func cmdServe(dir string, args []string) error {
 	// and documented in serve_tempsweep.go: pid-stamped roots
 	// (makeUploadTempRoot) + this startup orphan sweep; the age-threshold
 	// janitor alternative is rejected there.
-	if removed := sweepOrphanUploadTemps(); removed > 0 {
+	//
+	// BT-106: the trigger goes through the once-per-process gate that
+	// newServeServer also uses (in-process upload cells sweep at server
+	// construction). cmdServe runs first in a real serve process, so it wins
+	// the gate: exactly one sweep at startup, and this notice still prints.
+	if removed := sweepOrphanUploadTempsOncePerProcess(); removed > 0 {
 		_, _ = fmt.Fprintf(os.Stdout, "swept %d orphaned upload temp dir(s) left by dead serve processes\n", removed)
 	}
 
@@ -206,6 +211,19 @@ type serveServer struct {
 }
 
 func newServeServer(cBoards []*board.Board) *serveServer {
+	// BT-106: the in-process arm of the QA-BOARDCTL-020 orphan sweep.
+	// Upload roots are created by handleUpload, which the go test upload
+	// cells and QA battery cells reach through THIS constructor without ever
+	// starting a CLI serve; a cell that dies ungracefully therefore left its
+	// pid-stamped roots behind forever, since cmdServe's startup sweep was
+	// the only trigger (measured 2026-12-01: 31,824 -> 36,089 roots in
+	// ~6h05m, every sampled root owned by a dead process). Constructing the
+	// server is where that process class is born, so the same dead-pid-only
+	// sweep runs here — once per process (serve_tempsweep.go documents the
+	// rule and the cost that keeps it once-per-process). A live process's
+	// root is never reaped.
+	_ = sweepOrphanUploadTempsOncePerProcess()
+
 	// QA-BOARDCTL-015: every -C board identity is pinned before anything
 	// else can register under it.
 	pins := map[string]bool{}

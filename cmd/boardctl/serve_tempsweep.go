@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"sync"
 )
 
 // QA-BOARDCTL-020 — upload temp-root lifecycle on ungraceful termination.
@@ -108,4 +109,48 @@ func sweepOrphanUploadTempsIn(tempDir string, alive func(int) bool) int {
 		removed++
 	}
 	return removed
+}
+
+// BT-106 — the IN-PROCESS arm of the same sweep.
+//
+// QA-BOARDCTL-020 wired the orphan sweep into cmdServe's startup only. Upload
+// roots are also created in-process, though: newServeServer + handleUpload is
+// reached without any CLI serve by the go test upload cells and by QA battery
+// cells that drive the server through httptest. Those processes die
+// ungracefully too (a killed test binary, a cell torn down mid-run) and no
+// cmdServe ever starts for them, so their roots were never revisited
+// (measured 2026-12-01: 31,824 -> 36,089 boardctl-serve-<pid>-* roots in
+// ~6h05m; every sampled pid-stamped root had a dead owner).
+//
+// Shape chosen: the SAME dead-pid-only sweep, triggered once per process at
+// server construction (newServeServer) — the moment an in-process
+// upload-root creator is born. The rule is unchanged: sweepOrphanUploadTemps
+// skips every root whose owning pid is alive, so no live process's tree can
+// ever be reaped; only the trigger site is shared with cmdServe.
+//
+// ONCE per process, not per construction or per upload, because a sweep costs
+// one readdir of os.TempDir() plus a liveness probe per candidate root; on the
+// host that motivated this row the temp dir held ~310k entries, so a
+// per-upload sweep would add hundreds of milliseconds and tens of thousands
+// of kill(2) probes to every upload. cmdServe and newServeServer share this
+// SAME once, so a CLI serve still sweeps exactly once, at startup, and still
+// prints its sweep notice (cmdServe runs before newServeServer and wins it).
+var uploadTempSweepOnce = &sync.Once{}
+
+// sweepOrphanUploadTempsOncePerProcess runs the orphan sweep at most once per
+// process and returns how many trees THIS process's sweep removed (0 for every
+// call after the first). Both trigger sites — cmdServe's startup sweep and
+// newServeServer's in-process construction sweep — go through here, so the
+// cost is paid once however many servers a process builds.
+func sweepOrphanUploadTempsOncePerProcess() (removed int) {
+	uploadTempSweepOnce.Do(func() { removed = sweepOrphanUploadTemps() })
+	return removed
+}
+
+// resetUploadTempSweepOnce is a TEST SEAM: it re-arms the once-per-process
+// sweep so a test can observe the construction trigger deterministically
+// (the rest of this package's tests construct servers first and would
+// otherwise have consumed it). Production code never calls it.
+func resetUploadTempSweepOnce() {
+	uploadTempSweepOnce = &sync.Once{}
 }
