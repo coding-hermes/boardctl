@@ -106,3 +106,73 @@ func TestMakeUploadTempRootPidStamped(t *testing.T) {
 		t.Fatalf("root %q does not carry this process's pid stamp (parsed pid=%d ok=%v)", filepath.Base(root), pid, ok)
 	}
 }
+
+// deadPidForSweep returns a pid that the sweep's OWN liveness probe reports as
+// dead, so a fixture built from it is an orphan by the production rule rather
+// than by luck (a hardcoded pid can be a live process on a busy host).
+func deadPidForSweep(t *testing.T) int {
+	t.Helper()
+	for pid := 999983; pid > 900000; pid -= 13 {
+		if !processAlive(pid) {
+			return pid
+		}
+	}
+	t.Fatal("no pid in the search window reports dead; cannot build a dead-pid orphan fixture")
+	return 0
+}
+
+// TestInProcessServeConstructionSweepsDeadPidRoot is the BT-106 regression:
+// an IN-PROCESS upload cell (newServeServer + handleUpload over httptest, no
+// cmdServe anywhere) must sweep the dead-pid orphan exactly the way a CLI
+// serve start does, and must leave a live pid's root alone. Red before the
+// fix: the sweep was wired only at cmdServe, so every crashed `go test`
+// upload cell / QA battery cell leaked its boardctl-serve-* roots forever
+// (measured 2026-12-01: 31,824 -> 36,089 roots in ~6h05m, every sampled
+// pid-stamped root owned by a dead process).
+func TestInProcessServeConstructionSweepsDeadPidRoot(t *testing.T) {
+	tempDir := t.TempDir()
+	// Isolate the sweep: os.TempDir() is where makeUploadTempRoot creates
+	// roots and where the sweep looks, so pointing TMPDIR at this test's
+	// own dir keeps the assertion off the host's shared temp dir.
+	t.Setenv("TMPDIR", tempDir)
+	if got := os.TempDir(); got != tempDir {
+		t.Skipf("os.TempDir() = %q on this platform (it does not read TMPDIR); the sweep covers os.TempDir() by construction", got)
+	}
+	mk := func(name string) string {
+		p := filepath.Join(tempDir, name)
+		if err := os.MkdirAll(p, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		return p
+	}
+	deadRoot := mk(serveTempPrefix + strconv.Itoa(deadPidForSweep(t)) + "-deadcell")
+	liveRoot := mk(serveTempPrefix + strconv.Itoa(os.Getpid()) + "-livecell")
+
+	// This test measures the CONSTRUCTION trigger, and sibling tests in the
+	// package construct servers first (consuming the once-per-process gate),
+	// so re-arm it.
+	resetUploadTempSweepOnce()
+
+	// The in-process cell's shape: construct the server (no cmdServe).
+	srv := newServeServer(nil)
+	if _, err := os.Stat(deadRoot); !os.IsNotExist(err) {
+		t.Fatalf("dead-pid orphan %q survived in-process server construction — the sweep still only covers cmdServe", filepath.Base(deadRoot))
+	}
+	if _, err := os.Stat(liveRoot); err != nil {
+		t.Fatalf("root owned by this live process was reaped: %v", err)
+	}
+
+	// And the upload path itself still works past the sweep (the sweep is
+	// not a gate on serving), with the served state unchanged after it.
+	dirA := seedServeBoard(t, filepath.Join(t.TempDir(), "ok"), "A")
+	rec := postFolderUpload(t, srv.routes(), df6FolderParts(t, "board", dirA))
+	if rec.Code != 200 {
+		t.Fatalf("upload after the construction sweep: status = %d, body: %s", rec.Code, rec.Body.String())
+	}
+	if _, err := os.Stat(deadRoot); !os.IsNotExist(err) {
+		t.Fatal("dead-pid orphan reappeared during the upload cell")
+	}
+	if _, err := os.Stat(liveRoot); err != nil {
+		t.Fatalf("live root vanished during the upload cell: %v", err)
+	}
+}
