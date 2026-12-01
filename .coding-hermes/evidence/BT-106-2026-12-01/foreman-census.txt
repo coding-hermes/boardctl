@@ -1,0 +1,41 @@
+BT-106 foreman census + acceptance evidence
+============================================
+tick: boardctl-foreman-2026-12-01-11-58-50
+graded commit: 678223030d41af5e73eec868636953b2039a776c (merge of wt/BT-106, product b0b3bdf)
+judge run: .gitreins/history/2026-12-01/970430d3 (Tier1 PASS, Tier2 PASS, pass_class=judged)
+gitreins criterion: "In-process serve upload cells (newServeServer+handleUpload, no cmdServe) leave no
+boardctl-serve-<deadpid>-* roots behind: with TMPDIR seeded with a dead-pid orphan, running the
+in-process upload test removes that orphan and keeps a live-pid root; a repo regression test proves it;
+go build/vet and go test ./... are green; the cmdServe startup sweep behavior is unchanged."
+
+GATES (foreman, worktree then merged tree)
+  gofmt -l cmd/boardctl/serve.go cmd/boardctl/serve_tempsweep.go cmd/boardctl/serve_tempsweep_test.go -> empty
+  go build ./... rc 0 ; go vet ./... rc 0 ; go test -count=1 -p 1 ./... rc 0 (17 packages)
+  go test -count=1 -shuffle=on -run 'TempSweep|TempRoot|InProcessServe|FolderUpload' ./cmd/boardctl -> ok
+  merged tree (6782230): go build rc 0, go vet rc 0, go test -count=1 -p 1 ./... rc 0
+
+AC4/AC5 LIVE CENSUS (TMPDIR=/mnt/ssd/tmp, the host TMPDIR the row measured)
+  t0 count=61  at 2026-12-01T13:25:26Z
+    NOTE (disclosure): the 36,089-root backlog reported at 2026-12-01T11:14Z was already reduced before
+    this probe; the QA-BOARDCTL-020 cmdServe reaper had run under this TMPDIR in the interim. This tick
+    measures the residual, not the 36k peak.
+  cmdServe start (merged build, TMPDIR=/mnt/ssd/tmp): serve_http=200
+    log: "swept 61 orphaned upload temp dir(s) left by dead serve processes"
+  t1 (after cmdServe sweep) count=0 at 2026-12-01T13:25:33Z          <- AC5 reaper proven on the backlog
+  in-process go-test upload cell #1 (TestServeFolderUploadEscapePartStaysInside, rc 0): count=1 13:25:35Z
+  in-process go-test upload cell #2 (rc 0): count=1 13:25:37Z
+  in-process go-test upload cell #3 (rc 0): count=1 13:25:38Z        <- AC4 growth stopped at the process class
+
+AC1/AC2 regression: cmd/boardctl/serve_tempsweep_test.go TestInProcessServeConstructionSweepsDeadPidRoot
+  (httptest-only cell: seeds boardctl-serve-<deadpid>-deadcell + boardctl-serve-<livepid>-livecell in TMPDIR,
+  constructs newServeServer(nil) with no cmdServe; dead root removed, live root kept, upload still 200).
+  Judge independently falsified it: with the construction trigger sed-disabled the test FAILS with
+  "dead-pid orphan ... survived in-process server construction"; restored, it passes.
+
+SEAT DISCLOSURE
+  Authorized worker seat: mimo-v2.6-flash @ opencode-go. That provider slug is not configured on this host
+  (the fleet provider is opencode-go-2) and, once corrected, the gateway rerouted the session: the worker
+  session was served by deepseek-flash @ deepseek-foreman (https://api.deepseek.com/v1, session
+  session_model_usage row). CLI dispatch also failed ("Gateway did not answer session.create"), so the
+  worker ran over the gateway HTTP /v1/responses surface. Product verified independently by the foreman
+  and the Tier-2 judge, not by worker self-report.

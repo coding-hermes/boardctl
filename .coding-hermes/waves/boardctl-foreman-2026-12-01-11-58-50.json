@@ -17,7 +17,10 @@
       "base_sha": "3865589",
       "worker_model": "mimo-v2.6-flash",
       "worker_provider": "opencode-go",
-      "files": ["cmd/boardctl/serve.go", "cmd/boardctl/serve_tempsweep.go", "cmd/boardctl/serve_tempsweep_test.go", "cmd/boardctl/serve_test.go"]
+      "files": ["cmd/boardctl/serve.go", "cmd/boardctl/serve_tempsweep.go", "cmd/boardctl/serve_tempsweep_test.go", "cmd/boardctl/serve_test.go"],
+      "outcome": "LANDED. Product b0b3bdf, merge 6782230 (no-ff), pushed; CI success on 6782230. Judge runs 970430d3 (judge) and 1d78510c (task complete) both Overall PASS, pass_class=judged, graded commit 6782230. Live census: 61 dead-pid roots -> cmdServe sweep -> 0; three in-process cells held at 1. Row closed complete.",
+      "worker_session": "965e397c-a3d5-4bdc-8a2f (gateway HTTP /v1/responses)",
+      "seat_served": "deepseek-flash @ deepseek-foreman (requested mimo-v2.6-flash @ opencode-go-2; CLI session.create failed and the chain rerouted)"
     },
     {
       "task_id": "README-006-R2",
