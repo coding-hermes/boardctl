@@ -1,0 +1,24 @@
+# Ops census for QA-BOARDCTL-020 follow-up observable (tick boardctl-ops-2026-12-01-10-46-07)
+# measured on live host, TMPDIR=/mnt/ssd/tmp, all counts = dirs under /mnt/ssd/tmp matching ^boardctl-serve-
+census_2026-12-01T10:49:39Z total=35891        # ls -d /mnt/ssd/tmp/boardctl-serve-* | wc -l ; df: 1.2T/1.9T (65%)
+census_2026-12-01T10:54:02Z total=35965
+census_2026-12-01T10:54:48Z total=36028        # +63 in 46s while a QA battery burst ran
+census_2026-12-01T10:57:02Z total=36028        # burst over, 12 x 10s polls flat
+census_2026-12-01T11:02:33Z total=36089        # new burst roots, pid 3850739: 61 roots in 1 run, process now DEAD, roots remain >9 min
+census_2026-12-01T11:09:XX composition: 30557 legacy (name = boardctl-serve-<single random token>), 5532 pid-stamped (boardctl-serve-<pid>-<rand>)
+# predecessor receipt (row QA-BOARDCTL-020 evidence artifact leak_census.txt, ts 2026-12-01T04:22:18Z): total=31824
+# growth 31,824 -> 36,089 in ~6h05m AFTER fix ae3f8f7 was merged+pushed (worker claim, row completed 04:22Z)
+
+# Mechanism probes (bounded, scratch TMPDIRs, binaries at HEAD ae3f8f7 and prebuilt /tmp/boardctl)
+probeA serve (git archive ae3f8f7 build, TMPDIR=scratch): "swept 1 orphaned upload temp dir(s) left by dead serve processes" -> dead-pid fake orphan boardctl-serve-999999999-fakeorphan REMOVED, live-pid orphan boardctl-serve-<gateway_pid>-liveorphan KEPT, port 18644 answered curl rc=0
+probeB serve (prebuilt /tmp/boardctl, TMPDIR=scratch): identical result, port 18645
+probeC in-process creator (scratch tree at ae3f8f7): TMPDIR=scratch go test -count=1 -run TestServeFolderUploadEscapePartStaysInside ./cmd/boardctl -> PASS and left boardctl-serve-<gopid>-2580480319 behind in TMPDIR with NO cmdServe process ever running
+
+# Attribution
+- sweep wired ONLY at cmd/serve.go:115 (cmdServe startup); makeUploadTempRoot (serve.go:583, stamps pid) is reachable in-process via newServeServer/handleUpload — cmd/boardctl/*_test.go and QA battery cells exercise that path every run.
+- Every burst root's owning pid is DEAD (60/60 and 40/40 samples). None were ever reaped: no cmdServe start ran against TMPDIR=/mnt/ssd/tmp since the fix went live; even if one did, the in-process creators of the QA cadence keep re-leaking between serve starts.
+- go test -race ./... observed in flight (TRBL-153 judge) runs in Hermes-DAGger/hermes-dagger, NOT this repo — not the creator.
+
+# Deliberately left alone
+- Did NOT delete the 36,089 roots: they are the fix's own design target (next cmdServe start under TMPDIR=/mnt/ssd/tmp reaps the whole backlog incl. legacy), and a mass RemoveAll during a live -race suite on this host is unbounded interference.
+- Probe residue confined to /home/kara/.hermes/cache/scratch/ops-qa020-followup (24h self-pruning); no prod-TMPDIR writes by this session except zero (both probe serves used scratch TMPDIRs).
