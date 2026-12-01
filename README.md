@@ -503,6 +503,61 @@ To recover the board itself — salvage every parseable row into
 "Damaged-board recovery" section of
 `skills/boardctl-usage/SKILL.md`; `--repair` needs no `--skip-bad-lines`).
 
+### ready and direction — dispatchability now, projection next (BT-097)
+
+Two read-only verbs answer the two questions a foreman asks first: *what can
+I dispatch right now?* and *how much work is left in this direction, and in
+what order will it unlock?*
+
+```bash
+boardctl ready     -C <dir> [--initiative SLUG] [--json] [--blocked] [--skip-bad-lines]
+boardctl direction -C <dir> [--json] [--skip-bad-lines]
+```
+
+**`ready`** lists every open row — not `complete`, not `deferred` — whose
+**transitive `depends_on` ancestors are all complete**, i.e. the rows that can
+be dispatched this instant. Rows are grouped by initiative (plus a
+`(no initiative)` group); each header carries the count and how many workers
+that group could absorb, and rows print as `ID  P<n>  title`. A parent with
+at least one open child that is itself ready is **withheld** from the list —
+children dispatch first (BT-099) — and is reported in the withheld block.
+`--initiative SLUG` scopes the list to one programme, `--blocked` appends a
+BLOCKED section naming each non-ready open row with its blocker chain (so
+"ready printed 15" can never silently mean "15 of 23"), `--json` emits the
+machine payload, and `--skip-bad-lines` is the standard degraded read
+(see `show` above).
+
+**`direction`** is the reverse view. Per open initiative it prints
+`total | complete | failed | deferred | remaining`, then `ready now: N (ids)`,
+`blocked: N`, and a **wave projection**: counts derived from the dependency
+graph's topological levels — wave 1 is the ready-now set, wave k+1 is what
+unlocks once wave k completes (assuming every dispatched row completes).
+A `withheld parents` line appears when BT-099 suppression is active, and a
+final `(no initiative)` line reports the unscoped remainder.
+`--json` emits the same report as JSON.
+
+Fresh-build reviewer recipe — the two probe commands recorded in
+`.coding-hermes/board/evidence/boardctl-docs-2026-11-10-13-38-53-frozen.md`:
+
+```bash
+go build -o /tmp/boardctl ./cmd/boardctl
+/tmp/boardctl ready     -C <repo>   # exit 0: "ready now: N row(s) across M initiative group(s)",
+                                    # per-group blocks, then "blocked: K row(s) — re-run with --blocked ..."
+/tmp/boardctl direction -C <repo>   # exit 0: "1 open initiative(s)", per-initiative
+                                    # total | complete | failed | deferred | remaining,
+                                    # ready now / blocked / wave projection, then the
+                                    # "(no initiative)" line
+```
+
+Observed on this repository's own board on 2026-12-01 (counts drift as the
+board moves; the line shapes are the contract): `ready` printed
+`ready now: 15 row(s) across 1 initiative group(s)` with `blocked: 8 row(s)`;
+`direction` printed `1 open initiative(s)` and
+`(no initiative)  total 290 | remaining 21 | ready now 15 | wave projection: [15]`.
+The evidence artifact's own frozen readings were `ready now: 25 row(s) across
+3 initiative group(s)` / `blocked: 7 row(s)` and `2 open initiative(s)` /
+`unscoped total 249, remaining 27, ready now 21`.
+
 ### Headerless boards
 
 A board can hold just `tasks.jsonl` + `events.jsonl` with no `board.jsonl` and
