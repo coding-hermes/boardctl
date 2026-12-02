@@ -1,0 +1,70 @@
+RELEASE-2026-12-01-03 — v0.7.0 release notes verification
+Worker session: boardctl worktree wt/RELEASE-2026-12-01-03 (base origin/main 9e2b9c6)
+Edit applied 2026-12-02T00:20:06Z, notes-only:
+  gh release edit v0.7.0 --notes-file .coding-hermes/evidence/RELEASE-2026-12-01-03/release-notes-body.md
+  -> https://github.com/coding-hermes/boardctl/releases/tag/v0.7.0 (exit 0)
+
+AC1 — body carries the categorized CHANGELOG v0.7.0 sections + Known issues; not a bare compare link
+Command: gh release view v0.7.0 --json body,isDraft,assets,tagName   (run AFTER the edit)
+Live body section headings:
+  ## v0.7.0 — 2026-12-01
+  ### Features
+  ### Fixes
+  ### Orphan temp sweeps (BT-106 / QA-BOARDCTL-020)
+  ### Performance
+  ### Known issues (open at notes-publication time, 2026-12-02T00:20:06Z)
+  **Full Changelog**: https://github.com/coding-hermes/boardctl/compare/v0.6.0...v0.7.0  (kept at bottom)
+Known issues derived live at edit time via:
+  boardctl -C /home/kara/coding-hermes-boardctl list --status pending --json
+  -> 21 pending rows; material rows named one line each in the body:
+     BT-094 (P1), BT-095, QA-BOARDCTL-019, DF-BOARDCTL-066 (P2, routed outside boardctl),
+     QA-BOARDCTL-011/006/010/FOREMAN-2-R2/009/018 (QA-harness gaps),
+     DOC-42, README-015/020/017/022/023/025/026 (doc debt),
+     QA-BOARDCTL-008/023 (P5 product surface), plus RELEASE-2026-12-01-03 itself
+     (the tracking row for this fix, resolved by this update).
+isDraft=false; tagName=v0.7.0.
+Body before/after:
+  before (single bare compare link): "**Full Changelog**: https://github.com/coding-hermes/boardctl/compare/v0.6.0...v0.7.0"
+  before sha256: 07266e8315e3046ac1f1254c2c5a411fb6063cabf8ea6faa3b443f980ce315ff
+  after  = release-notes-body.md: 115 lines, 5813 bytes,
+           sha256 1dd663da66a97b10fd0b2459a43b6c0e83cb679f3d9cda16d10fcad769912a80
+  byte-equality proof:
+    Command: gh release view v0.7.0 --json body --jq .body > /home/kara/.hermes/cache/scratch/RELEASE-2026-12-01-03-live-body.md
+    Command: diff .coding-hermes/evidence/RELEASE-2026-12-01-03/release-notes-body.md \
+                  /home/kara/.hermes/cache/scratch/RELEASE-2026-12-01-03-live-body.md
+    -> "115a116" only (one extra trailing newline appended by jq -r on output).
+    gh applied the staged file verbatim.
+
+AC2 — release still published, same 8 assets re-hash OK
+Command: gh release download v0.7.0 -D /home/kara/.hermes/cache/scratch/RELEASE-2026-12-01-03-assets   (exit 0)
+Command: sha256sum -c SHA256SUMS   (run inside that dir)
+  boardctl_darwin_amd64: OK
+  boardctl_darwin_arm64: OK
+  boardctl_freebsd_amd64: OK
+  boardctl_linux_amd64: OK
+  boardctl_linux_arm: OK
+  boardctl_linux_arm64: OK
+  boardctl_windows_amd64.exe: OK
+7 binaries + the SHA256SUMS manifest = the same 8 assets. Asset ids, names, sizes and
+updatedAt timestamps (2026-12-01T20:20:59Z..21:01Z) identical before and after the edit —
+assets untouched.
+
+AC3 — tag v0.7.0 never moved, still peels to fe86ce1ccddca747afc627aa2a9cb3c778dd8d24
+Command: git ls-remote --tags origin v0.7.0
+  036586c65e00de5d655c22b5ddc182939c85d6b9	refs/tags/v0.7.0
+Command: git ls-remote origin 'refs/tags/v0.7.0^{}'
+  fe86ce1ccddca747afc627aa2a9cb3c778dd8d24	refs/tags/v0.7.0^{}
+Command: git rev-parse v0.7.0
+  036586c65e00de5d655c22b5ddc182939c85d6b9
+Command: git rev-parse 'v0.7.0^{}'
+  fe86ce1ccddca747afc627aa2a9cb3c778dd8d24
+Local annotated tag object (036586c) == remote tag ref; peeled commit fe86ce1
+("chore(release): prepare v0.7.0 version surface", 2026-12-01 15:17:54 -0500)
+identical on both sides. Release stayed draft=false, publishedAt 2026-12-01T20:21:01Z,
+prerelease=false — no re-publish, no deletion, no tag move.
+
+AC4/AC5 — CHANGELOG.md unmodified; only the release BODY changed
+Command: git status --porcelain   (after the edit)
+  ?? .coding-hermes/evidence/RELEASE-2026-12-01-03/
+No tracked files modified or deleted; CHANGELOG.md byte-untouched; the only mutation
+was the release body via gh release edit --notes-file.
