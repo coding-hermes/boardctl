@@ -193,6 +193,7 @@ boardctl -C ~/myproject update FEAT-1 --status blocked \
 # canonicalize one row's status/guard_result/ci_result spelling in place
 # (read-alias fix path; no-op + "already canonical" when nothing is dirty)
 boardctl -C ~/myproject update FEAT-1 --normalize
+boardctl -C ~/myproject normalize-statuses    # board-wide alias pass, one atomic write (BT-081); see the status-vocabulary section
 
 # append a raw audit event. --tick N ALSO rewrites the board header's
 # ticks_total counter to max(old, N) — board.jsonl line 1 (topology A), or
@@ -1249,6 +1250,68 @@ members.
 boardctl -C ~/myproject sweep-status --decide          # report the decisions, zero writes
 boardctl -C ~/myproject sweep-status --decide --apply  # write decided values + duplicate closes
 ```
+
+### `normalize-statuses`: the alias table board-wide, one atomic pass (BT-081)
+
+`update <id> --normalize` repairs one row at a time; `normalize-statuses`
+applies the same read-alias table (BT-025, above) to EVERY task row on ONE
+resolved board. Dry-run is the default and writes nothing; `--apply`
+rewrites `tasks.jsonl` in a single guarded atomic pass. The command touches
+ONLY the `status` spelling — known aliases, matched case-insensitively and
+whitespace-trimmed (`done` -> `complete`, `TODO` -> `pending`). Rows whose
+status is unknown (`parked`, `retired`, ...) or absent are counted and
+REFUSED with the explicit decision needed — never guessed, never written,
+and they do not block the alias rows around them. `dispatched`, which
+`list`/`show`/`stats` read-tolerate, is NOT an alias: this command reports
+it as unknown and refuses it too. Refused rows are findings, not failures —
+exit stays 0 in both modes (only an unparseable line fails the run: exit 1,
+file and 1-based line named, nothing written in either mode).
+
+The apply is byte-audited: every untouched line is verified byte-identical
+before the write (the write aborts as an internal error if that could ever
+be violated), and on standard rows only the status value token moves.
+`events.jsonl` is never touched and no audit event is appended — a spelling
+repair is not a state transition. One resolved repository-local board only:
+the resolver follows `-C` (repo root, `.coding-hermes`, or the board dir —
+exit 2 with the usual resolution diagnostics when no board is found, and a
+`tasks.jsonl`-only dir is refused with "events.jsonl is missing") and never
+discovers or writes sibling repositories. Fleet-wide apply and
+canonical-set policy changes remain owner-gated.
+
+```bash
+boardctl -C ~/myproject normalize-statuses
+# board: /home/me/myproject/.coding-hermes/board/tasks.jsonl
+# rows: 9 | aliases: 4 | unknown: 2 | missing: 1 | changed: 4
+#   line 3  DOC42-2: normalize: status "done" -> "complete"
+#   line 6  DOC42-5: refused: status is unknown; set an explicit canonical status
+#   line 9  DOC42-6: refused: status is missing; set an explicit canonical status
+# DRY-RUN — no files written (pass --apply to normalize known aliases)
+boardctl -C ~/myproject normalize-statuses --json   # same census as JSON
+boardctl -C ~/myproject normalize-statuses --apply  # canonicalize the alias rows, one atomic pass
+```
+
+`--json` mirrors the census for scripting: `rows`, `alias_count`,
+`unknown_count`, `missing_count`, `changed` (the rows --apply rewrites —
+dry-run reports the would-be count), the `normalized` rows (each carrying
+its `canonical` target, and `"applied": true` once really written), the
+`refused` rows, and `dry_run`/`applied`.
+
+Choosing among the fix paths:
+
+- `update <id> --normalize` — one known row, in place; also upper-cases
+  that row's `guard_result`/`ci_result` spellings.
+- `normalize-statuses` — every alias status on the board at once, status
+  spelling only, one atomic write.
+- `sweep-status` — the wider census: it also classifies off-vocabulary
+  `guard_result`/`ci_result` prose (BT-066), offers `--decide` for the
+  machine-checkable decisions (including the duplicate-status close), and
+  degrades on torn lines with `--skip-bad-lines`; its per-row apply writes
+  skip-and-report instead of one atomic pass.
+- `normalize-board` — NOT a status command: it repairs drifted row SHAPES
+  (key aliases, string `depends_on`) and merely includes alias statuses
+  among its mechanical repairs. Unlike `normalize-statuses`, its dry-run
+  stages `tasks.normalized.jsonl` for review; `normalize-statuses` writes
+  nothing at all until `--apply`.
 
 ## normalize-board — drifted row SHAPES, board-wide (DF-BOARDCTL-36)
 
