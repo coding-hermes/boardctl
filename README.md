@@ -296,9 +296,12 @@ boardctl -C ~/myproject update DF-EX-106 --expected-files cmd/export.go --verify
 # defaults to foreman; both/neither of --body/--body-file and an
 # empty-after-trim body refuse (exit 1, nothing appended).
 boardctl -C ~/myproject comment DF-EX-101 --body "taking this step first" --author bane
-boardctl -C ~/myproject show DF-EX-101 --json   # the thread as a stable array:
+boardctl -C ~/myproject show DF-EX-101 --events --json
+                                                # the thread as a stable array:
                                                 # [{event_id, ts, author, body,
                                                 #  in_reply_to}], event-id order
+                                                # (bare `show <id> --json` is the
+                                                # single task-row object)
 # ready withholds a parent whose open children are ready ("children first" —
 # the parent prints in a WITHHELD (open children ready) line until they close;
 # `next` never picks a withheld parent).
