@@ -17,7 +17,8 @@
       "base_sha": "9e2b9c6",
       "worker_model": "mimo-v2.6-flash",
       "worker_provider": "opencode-go",
-      "files": ["cmd/boardctl/serve.go", "cmd/boardctl/serve_test.go"]
+      "files": ["cmd/boardctl/serve.go", "cmd/boardctl/serve_test.go"],
+      "outcome": "LANDED. Worker commit c8430cf rebased to 943504a onto main (stale-base rule), ff-merged; merged-tree gates build/vet rc0 + go test -count=1 ./... 17/17; CI success x2 on 943504a. Judge run 82d3d8f5 (history 2026-12-02/82d3d8f5) graded exactly 943504a: all 9 graded items PASS, overall=false only from an ungraded Coverage item (folder-upload residual, filed as QA-BOARDCTL-025) — disclosed. Row closed complete. gitreins task complete refused on tree equality after the sibling merge moved HEAD (disclosed; task left in_progress). Seat served: morph-kimik31/morph-dsv41flash-1017 @ morphllm (requested mimo-v2.6-flash@opencode-go was 429 max-75)."
     },
     {
       "task_id": "RELEASE-2026-12-01-03",
@@ -29,14 +30,16 @@
       "base_sha": "9e2b9c6",
       "worker_model": "mimo-v2.6-flash",
       "worker_provider": "opencode-go",
-      "files": [".coding-hermes/evidence/RELEASE-2026-12-01-03/release-notes-body.md", ".coding-hermes/evidence/RELEASE-2026-12-01-03/release-verify.txt"]
+      "files": [".coding-hermes/evidence/RELEASE-2026-12-01-03/release-notes-body.md", ".coding-hermes/evidence/RELEASE-2026-12-01-03/release-verify.txt"],
+      "outcome": "LANDED. Worker commit 7bd46a2 rebased to bc3ce5c onto main, ff-merged; merged tree 17/17 green; CI success x2 on bc3ce5c. Live release body now carries the categorized CHANGELOG v0.7.0 sections + Known issues (22 pending rows named honestly); assets 7/7 re-hash OK, tag peel 036586c->fe86ce1c unchanged, CHANGELOG.md untouched. Judge run f17ebb89 PASS (pass_class=degraded) and gitreins task complete re-graded PASS (printed 98bb2017) at exactly bc3ce5c. Row closed complete. Seat served: glm-5.3-flash @ api.z.ai (requested mimo-v2.6-flash@opencode-go was 429 max-75)."
     }
   ],
   "foreman_track": [
     {
       "task_id": "RELEASE-2026-12-01-02",
       "title": "Deploy drift: install published v0.7.0 assets — verify + close (gitreins task already in_progress from releng tick)",
-      "mode": "verification-only closeout, foreman-direct, no worktree"
+      "mode": "verification-only closeout, foreman-direct, no worktree",
+      "outcome": "CLOSED. All 5 acceptance arms re-verified live at 9e2b9c6 (install-check 4 ok lines; both deployed copies v0.7.0, sha256 af7ce6fb == published SHA256SUMS linux_amd64; tag peel 036586c->fe86ce1c; audit event 863; release draft=false, 8 assets). Evidence commit 50d2190; judge run d4124518 PASS (pass_class=degraded) graded exactly 50d2190; gitreins task complete re-graded PASS (printed c052af1b). Row closed complete."
     }
   ]
 }
