@@ -1985,7 +1985,7 @@ flag). A raw JSONL edit is never the intended workaround.
 | `.coding-hermes/board/` | This repo's own dogfood board (`tasks.jsonl`, `events.jsonl`, `board.jsonl`, `fixtures.jsonl`) |
 | `docs/dogfood/` | Dogfood diagnostics and integration notes |
 | `skills/boardctl-usage/` | Fleet skill: how agents drive `boardctl` |
-| `.github/workflows/ci.yml` | CI (build, vet, gofmt, version-check, spec-check, vuln-check, cover-check, test) |
+| `.github/workflows/ci.yml` | CI (build, vet, gofmt, version-check, spec-check, vendor-check, vuln-check, cover-check, test) |
 | `.gitreins/` | GitReins config + `history/<date>/<hash>/` judge verdicts (tracked audit records — keep) |
 | `Makefile`, `go.mod` | Build/test/release targets (see [Development](#development)) |
 | `LICENSE`, `README.md`, `.gitleaks.toml`, `.gitignore` | Repo metadata and hygiene |
@@ -2019,6 +2019,7 @@ make fmt-check        # gofmt gate (CI enforces it too); `make fmt` fixes
 make version-check    # README release-pin gate (CI enforces it too)
 make vuln-check       # dependency-vulnerability gate (CI enforces it too)
 make spec-check       # serve/OpenAPI parity gate (CI enforces it too)
+make vendor-check     # vendored-config gate: no .golangci* file under vendor/ (CI enforces it too); `make vendor-strip` fixes
 make cover-check      # test-coverage floor gate: total >= 80%, per-package >= 60% (CI enforces it too)
 make dep-check        # build-set dependency-currency REPORT (report-only; DEP_STRICT=1 for the strict arm; not CI-enforced)
 make release          # cross-compile all targets into dist/ (same asset names + SHA256SUMS the CI cut publishes)
@@ -2170,6 +2171,40 @@ toolchain, skipped in `-short` mode.
 ```bash
 make dep-check               # report arm: exit 0, prints the currency report
 make dep-check DEP_STRICT=1  # strict arm: exit non-zero naming behind modules
+```
+
+### Vendored-config gate (BT-087)
+
+`make vendor-check` is a check-only gate over the vendored tree: it runs the
+checker in `internal/vendorcheck` and fails when any file named `.golangci*`
+exists anywhere under `vendor/`. A vendored upstream golangci-lint config is
+build tooling, not part of the vendored API — but golangci-lint 2.x discovers
+the nearest config enclosing each analyzed directory, so when the go_lint arm
+lints a vendor package directory a vendored config wins, declares linters
+this build does not ship, and the run aborts with a hard "unknown linters"
+error (that is what broke every commit carrying a dependency bump that
+vendored one). The repo-root `.golangci.yml` is the authoritative config;
+this gate keeps a future `go mod vendor` from silently reinstating the
+nested ones. A missing `vendor/` directory is an error too — the module
+vendors its dependencies, and a vanished `vendor/` is a different breakage
+`go build` already reports.
+
+`make vendor-strip` is the remedy companion (the only one of the pair that
+writes): `go mod vendor` copies every file the upstream module ships,
+including its `.golangci*` configs, and vendor-strip deletes any
+`vendor/**/.golangci*` file again. Run it after `go mod vendor` and before
+committing — `make vendor-check` fails until you do. The checker itself
+never deletes anything.
+
+CI runs the byte-identical command as its `Vendor-check` step in the Build &
+Test job — after Spec-check and before the govulncheck install and
+Vulnerability-check — so the Makefile, CI, and plain `go test ./...` all
+enforce the exact same rule. (The whole-tree lint job is unaffected: the
+committed `.golangci.yml` excludes `vendor/`.)
+
+```bash
+make vendor-check   # check-only: exits non-zero naming every vendored .golangci* file
+make vendor-strip   # deletes every vendor/**/.golangci* file (run after go mod vendor)
 ```
 
 ### Deployment freshness gate (BT-057)
