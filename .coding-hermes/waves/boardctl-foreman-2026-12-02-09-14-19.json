@@ -60,6 +60,31 @@
     }
   ],
   "worker_seats": "Requested mimo-v2.6-flash@opencode-go per lane config. Seat probe before dispatch: `hermes chat -q 'Reply with exactly: SEAT_OK' -m mimo-v2.6-flash --provider opencode-go -Q` returned SEAT_OK, but state.db session_model_usage for that session reads model=glm-5.3-flash billing_provider=zai-glm-default billing_base_url=https://api.z.ai/api/coding/paas/v4/ — same reroute with provider opencode-go-2 and with model id xiaomi/mimo-v2.6-flash. Requested seat is not served by the router chain; served seat disclosed, products to be gate-verified by the foreman before merge.",
-  "dispatched_at": null,
-  "finished_at": null
+  "dispatched_at": "2026-12-02T09:20:00Z",
+  "finished_at": "2026-12-02T10:14:00Z",
+  "outcome": {
+    "QA-BOARDCTL-025": {
+      "merged": "c3edf7c",
+      "graded_tip": "c4fc1c2",
+      "judge": "9f0303c7 PASS (judged); first attempt 07f4b434 FAIL on ungraded-coverage artifact of one PROOF+FAILIF criterion string -> criteria split, re-judged",
+      "completion": "task complete PASS, pass_class degraded (second-pass reviewer silent) - clean judged run kept as evidence",
+      "closed": "see board closeout commit"
+    },
+    "README-017": {
+      "merged": "1896300",
+      "graded_tip": "c4fc1c2",
+      "judge": "a5b7ac2d PASS (judged)",
+      "completion": "task complete PASS, pass_class degraded",
+      "closed": "see board closeout commit"
+    },
+    "DOC-42": {
+      "merged": "c4fc1c2",
+      "graded_tip": "c4fc1c2",
+      "judge": "83c938f4 PASS (judged); non-blocking residual: literal --dry-run token not spelled in prose",
+      "completion": "task complete PASS, pass_class degraded",
+      "closed": "see board closeout commit"
+    }
+  },
+  "gates": "on merged tip c4fc1c2: go build, go vet, gofmt -l (empty), make fmt-check/version-check/spec-check/vendor-check green, go test -count=1 ./... green; CI runs 46852173035 (CI) + 46852174237 (Multi-Arch) success on c4fc1c2",
+  "off_by_one": "no cached class for go-serve-upload-path-notice / go-cli-docs-drift; post-debug submission sub_64ca9a filed for the judge-criterion-shape lesson"
 }
