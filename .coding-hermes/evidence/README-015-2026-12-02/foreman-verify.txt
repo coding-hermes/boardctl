@@ -1,0 +1,20 @@
+Evidence — README-015 (README drift-check commands pinned at v0.1.11), tick boardctl-foreman-2026-12-02-01-32-19
+
+Product commit: wt/README-015 worker a0b237f (rebased 2960b66 after the QA-BOARDCTL-024 merge; stale-base rule applied) -> merged 2960b66
+
+Worker implementation (README.md only, +29/-19):
+- five-gate block (README.md:2060) VERSION_TAG=v0.1.11 -> v0.7.0
+- version examples, install-check drift table rebuilt with REAL values from the published v0.7.0 asset (sha256sum -c --ignore-missing OK; go version -m mod v0.7.0; vcs.revision fe86ce1 ancestor of tag; vcs.time 2026-12-01T20:17:54Z), never invented
+- install-check from-HEAD failure text corrected (pseudo-version / worktree-with-.git-file behaviour measured)
+
+Foreman verification at merged main (2960b66):
+- make version-check VERSION_TAG=v0.7.0 -> rc0 (run verbatim on the clean published-tip checkout)
+- make version-check VERSION_TAG=v0.1.11 -> rc2 (negative control still non-zero; gate not weakened)
+- grep VERSION_TAG=v0.1.11 README.md -> only clearly-historical mentions (see row summary)
+- go build ./... rc0; go vet rc0; go test -count=1 ./... 17 packages ok after the merge
+
+CI: run(s) on 2960b66 checked at close (see row ci_result).
+
+Judge: .gitreins/history/2026-12-02/<run-dir> (filled at close)
+
+Seat disclosure: requested mimo-v2.6-flash@opencode-go; served morph mirror morph-dsv41flash-1017 @ api.morphllm.com/v1 (session 5524a43a-3ae, gateway-direct /v1/responses); opencode-go model-down + 429 quota exclusions live in chains.json; CLI transport down (session.create). Products independently gate-verified by the foreman regardless of seat.

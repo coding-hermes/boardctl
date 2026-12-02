@@ -18,8 +18,12 @@
       "base_sha": "76cf112",
       "worker_model": "mimo-v2.6-flash",
       "worker_provider": "opencode-go",
-      "files": ["cmd/boardctl/main.go", "cmd/boardctl/ (regression test)"],
-      "foreman_note": "AC4 README arm deferred to foreman closeout (README.md owned by sibling README-015 worker this wave); --help + test pin of the chosen shape IS in scope."
+      "files": [
+        "cmd/boardctl/main.go",
+        "cmd/boardctl/ (regression test)"
+      ],
+      "foreman_note": "AC4 README arm deferred to foreman closeout (README.md owned by sibling README-015 worker this wave); --help + test pin of the chosen shape IS in scope.",
+      "outcome": "dispatched (gateway-direct, seat disclosed)"
     },
     {
       "task_id": "README-015",
@@ -31,11 +35,20 @@
       "base_sha": "76cf112",
       "worker_model": "mimo-v2.6-flash",
       "worker_provider": "opencode-go",
-      "files": ["README.md"],
-      "foreman_note": "README.md only; wrong-tag negative control must still exit non-zero (gate not weakened); paste verbatim command+rc in summary."
+      "files": [
+        "README.md"
+      ],
+      "foreman_note": "README.md only; wrong-tag negative control must still exit non-zero (gate not weakened); paste verbatim command+rc in summary.",
+      "outcome": "dispatched (gateway-direct, seat disclosed)"
     }
   ],
-  "worker_seats": "requested mimo-v2.6-flash@opencode-go per lane config; prior tick 22-48-00 hit 429 max-75 on opencode-go — verify seat after first call and disclose any reroute.",
-  "dispatched_at": null,
-  "finished_at": null
+  "worker_seats": "requested mimo-v2.6-flash@opencode-go per lane config; prior tick 22-48-00 hit 429 max-75 on opencode-go \u2014 verify seat after first call and disclose any reroute.",
+  "dispatched_at": "2026-12-02T02:08:00Z",
+  "finished_at": null,
+  "dispatch_mode": "gateway HTTP API (gateway-direct-dispatch): CLI hermes chat session.create refused 2 waves (4 procs, gateway.log: state.db writer-mutex lock 20:04-20:41Z); HTTP smoke 200 at 142s (starved loop), workers fired 02:07:5xZ",
+  "seat_disclosure": "Requested mimo-v2.6-flash@opencode-go-2; served morph mirror (morph-dsv41flash-1017 @ api.morphllm.com) + morph-kimik31. chains.json exclusions live for provider opencode-go (model-down 2026-12-01T10:50:26Z glm-5.3-flash + deepseek-v4.1-flash) and 47 GoUsageLimitError records; CLI transport down (session.create). Qualifying failure under lane rule; products independently gate-verified by foreman before merge.",
+  "sessions": {
+    "QA-BOARDCTL-024": "d5087b96-8e8",
+    "README-015": "5524a43a-3ae"
+  }
 }
