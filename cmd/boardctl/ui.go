@@ -114,11 +114,26 @@ func (s *serveServer) snapshotFor(b *board.Board) *boardSnapshot {
 // seedSnapshots eagerly computes the snapshots of the given boards (called
 // for the -C resolve at startup and for each upload's boards at
 // registration — R13: findings are computed once per snapshot load).
+//
+// QA-BOARDCTL-008: a board already cached under its identity is REFRESHED,
+// not reused. A same-identity re-upload REPLACES the board (DF-BOARDCTL-2),
+// so its snapshot must be recomputed from the new load — exactly what
+// snapshotKey's contract already stated ("A re-upload of the same identity
+// REPLACES the board and gets a fresh snapshot"). The old reuse made every
+// snapshot-reading surface (detail, /ui, and now /api/boards) serve the
+// superseded upload's numbers.
 func (s *serveServer) seedSnapshots(boards []*board.Board) {
 	for _, b := range boards {
-		if b != nil {
-			s.snapshotFor(b)
+		if b == nil {
+			continue
 		}
+		snap := computeSnapshot(b, time.Now())
+		s.lock()
+		if s.snapshots == nil {
+			s.snapshots = map[string]*boardSnapshot{}
+		}
+		s.snapshots[snapshotKey(b)] = snap
+		s.unlock()
 	}
 }
 
@@ -134,10 +149,10 @@ func (s *serveServer) snapshotForSlug(slug string) *boardSnapshot {
 	return nil
 }
 
-// serveBoardSlug derives the report slug of a board the way render does
-// (slugify of the header project, else the dir base name) — the API identity
-// key of R7. Mirrors serveBoardIdentity's name ladder + slugifyServe.
-func serveBoardSlug(b *board.Board) string {
+// serveBoardName derives the board's display name the way render does (the
+// header project, else the directory base name). Mirrors loadBoard's ladder;
+// used for identity fallbacks when a snapshot payload is unavailable.
+func serveBoardName(b *board.Board) string {
 	name := ""
 	if h := boardHeaderRow(b); h != nil {
 		name = strings.TrimSpace(h.String("project"))
@@ -145,7 +160,14 @@ func serveBoardSlug(b *board.Board) string {
 	if name == "" {
 		name = filepath.Base(b.Dir)
 	}
-	return slugifyServe(name)
+	return name
+}
+
+// serveBoardSlug derives the report slug of a board the way render does
+// (slugify of the header project, else the dir base name) — the API identity
+// key of R7. Mirrors serveBoardIdentity's name ladder + slugifyServe.
+func serveBoardSlug(b *board.Board) string {
+	return slugifyServe(serveBoardName(b))
 }
 
 // ---------- GET /ui ----------
@@ -185,9 +207,11 @@ func (s *serveServer) uiIsland() string {
 	return string(island)
 }
 
-// uiPayload assembles the island payload. Index alignment: BuildBoards
-// preserves board order and currentBoards never yields nils, so
-// payload.Boards[i] corresponds to boards[i].
+// uiPayload assembles the island payload. QA-BOARDCTL-008: each board's
+// payload comes from its read-model snapshot — the same frozen derivation
+// /api/board/{slug} and /api/boards serve — so the embedded island can never
+// disagree with the API after files change on disk (README: everything the
+// UI shows is a snapshot; refresh = re-upload or restart serve).
 func (s *serveServer) uiPayload() uiPayloadShape {
 	out := uiPayloadShape{
 		Schema:      render.SchemaName,
@@ -195,23 +219,16 @@ func (s *serveServer) uiPayload() uiPayloadShape {
 		GeneratedBy: "boardctl serve /ui (board-report/v1)",
 		Boards:      []uiBoard{},
 	}
-	boards := s.currentBoards()
-	payload, err := render.BuildBoards(boards, render.Options{Now: time.Now(), Zone: time.Local})
-	if err != nil {
-		return out // honest empty fleet; the page shows its empty state
-	}
-	for i := range payload.Boards {
-		ub := uiBoard{
-			BoardPayload: payload.Boards[i],
-			Validate:     uiValidate{Pill: "PASS"},
+	for _, b := range s.currentBoards() {
+		snap := s.snapshotFor(b)
+		if snap == nil {
+			continue
 		}
-		if i < len(boards) {
-			if snap := s.snapshotFor(boards[i]); snap != nil {
-				ub.Validate = uiValidateFromSnapshot(snap)
-				ub.LoadedAt = snap.loadedAt.Format(time.RFC3339)
-			}
-		}
-		out.Boards = append(out.Boards, ub)
+		out.Boards = append(out.Boards, uiBoard{
+			BoardPayload: snap.payload,
+			Validate:     uiValidateFromSnapshot(snap),
+			LoadedAt:     snap.loadedAt.Format(time.RFC3339),
+		})
 	}
 	return out
 }

@@ -803,10 +803,11 @@ func qa15AppendTask(t *testing.T, tasksPath, id string) {
 // TestServeSameIdentityUploadCBoardPrecedence (QA-BOARDCTL-015, fix design
 // A): on one serve process, a zip upload sharing the -C board's slug+
 // topology must NOT shadow it in GET /api/boards — the disk-backed -C board
-// wins and the list keeps following external disk writes; the fully
-// shadowed upload session is compacted away (boards dropped, session gone).
-// The DF-BOARDCTL-2 upload-replace-upload behavior between upload sessions
-// stays pinned by df_boardctl_2_dedupe_test.go (no -C board there, no pins).
+// wins and is compacted away as a shadow. QA-BOARDCTL-008 superseded the
+// QA-BOARDCTL-015 expectation that the LIST follows external disk writes:
+// both read surfaces now answer from the one frozen snapshot (README:
+// refresh = re-upload or restart serve), so the list keeps the startup
+// counts while the upload-time report still renders the -C board live.
 func TestServeSameIdentityUploadCBoardPrecedence(t *testing.T) {
 	root := t.TempDir()
 	cdir := seedServeBoard(t, filepath.Join(root, "cproj", ".coding-hermes", "board"), "A")
@@ -817,18 +818,23 @@ func TestServeSameIdentityUploadCBoardPrecedence(t *testing.T) {
 	srv := newServeServer([]*board.Board{cBoard})
 	h := srv.routes()
 
-	// Baseline: exactly one entry — the live -C board.
+	// Baseline: exactly one entry — the -C board, snapshot-seeded by the
+	// first request (3 tasks: 2 complete, 1 open).
 	api := df2APIBoards(t, h)
 	if len(api) != 1 || api[0].Slug != "zipboarda" || api[0].Topology != "A" || api[0].Total != 3 {
 		t.Fatalf("baseline /api/boards = %+v, want 1 entry zipboarda/A total 3", api)
 	}
 
 	// External write (a second process appends to the -C board on disk):
-	// the list must reflect it without a restart.
+	// QA-BOARDCTL-008 — the read surfaces stay on the frozen snapshot, so
+	// the list does NOT re-read it, and it agrees with the detail payload.
 	qa15AppendTask(t, filepath.Join(cdir, "tasks.jsonl"), "Z-4")
 	api = df2APIBoards(t, h)
-	if len(api) != 1 || api[0].Total != 4 {
-		t.Fatalf("post-write /api/boards = %+v, want the live -C board with total 4", api)
+	if len(api) != 1 || api[0].Total != 3 {
+		t.Fatalf("post-write /api/boards = %+v, want the frozen -C snapshot with total 3 (QA-BOARDCTL-008)", api)
+	}
+	if d := bt072APIDetail(t, h, "zipboarda"); d.Derived.TotalNonFix != api[0].Total {
+		t.Fatalf("post-write detail total %d != /api/boards total %d — surfaces disagree (QA-BOARDCTL-008)", d.Derived.TotalNonFix, api[0].Total)
 	}
 
 	// Upload the OLD 2-row snapshot: same slug+topology identity.
@@ -846,22 +852,22 @@ func TestServeSameIdentityUploadCBoardPrecedence(t *testing.T) {
 		t.Fatalf("upload response board %q carries total %d, want 4 (the live -C board; 2 would be the uploaded snapshot having replaced it)", p.Boards[0].Name, p.Boards[0].Derived.TotalNonFix)
 	}
 
-	// GET /api/boards keeps the -C board: one entry, still its live disk
-	// truth — NOT the uploaded 2-row snapshot (the shadow this row forbids).
+	// GET /api/boards keeps the -C board: one entry, its frozen snapshot —
+	// NOT the uploaded 2-row snapshot (the shadow this row forbids).
 	api = df2APIBoards(t, h)
 	if len(api) != 1 || api[0].Slug != "zipboarda" || api[0].Topology != "A" {
 		t.Fatalf("/api/boards after upload = %+v, want the single -C board entry", api)
 	}
-	if api[0].Total != 4 {
-		t.Fatalf("/api/boards total after upload = %d, want 4 — the live -C board; 2 would be the uploaded snapshot shadowing it (QA-BOARDCTL-015)", api[0].Total)
+	if api[0].Total != 3 {
+		t.Fatalf("/api/boards total after upload = %d, want 3 — the frozen -C snapshot; 2 would be the uploaded snapshot shadowing it (QA-BOARDCTL-015/008)", api[0].Total)
 	}
 
-	// The disk keeps moving: another external write keeps flowing into the
-	// list without a restart and without any further upload.
+	// The disk keeps moving: another external write changes nothing on the
+	// read surfaces without a restart or a new upload (QA-BOARDCTL-008).
 	qa15AppendTask(t, filepath.Join(cdir, "tasks.jsonl"), "Z-5")
 	api = df2APIBoards(t, h)
-	if len(api) != 1 || api[0].Total != 5 {
-		t.Fatalf("/api/boards after second write = %+v, want the live -C board with total 5", api)
+	if len(api) != 1 || api[0].Total != 3 {
+		t.Fatalf("/api/boards after second write = %+v, want the frozen -C snapshot with total 3 (QA-BOARDCTL-008)", api)
 	}
 
 	// Compaction: the upload's only board shares the pinned -C identity, so

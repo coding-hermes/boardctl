@@ -965,32 +965,42 @@ type apiBoard struct {
 }
 
 // handleAPIBoards answers with the currently loaded boards: name, slug,
-// topology, task total, done/open counts (BT-021 requirement 4). Board
-// totals come from the payload derivation so fixtures behave exactly as in
-// the report (fixture exclusion, last-row-wins dedup).
+// topology, task total, done/open counts (BT-021 requirement 4).
+//
+// QA-BOARDCTL-008: every field comes from the board's read-model snapshot —
+// the same frozen derivation /api/board/{slug} and /ui serve — never a
+// fresh disk read. Before this, the list re-derived live
+// (render.BuildBoards) while the detail payload stayed frozen, so a row
+// appended while serve was running showed up in the list only: two read
+// surfaces disagreeing about one board under the SAME loaded_at. The
+// README states one snapshot model ("Everything it shows is a SNAPSHOT ...
+// refresh = re-upload or restart serve"), and this handler now honours it.
 func (s *serveServer) handleAPIBoards(w http.ResponseWriter, r *http.Request) {
 	boards := s.currentBoards()
-	payload, err := render.BuildBoards(boards, render.Options{Now: time.Now(), Zone: time.Local})
-	if err != nil {
-		http.Error(w, "build boards: "+err.Error(), http.StatusInternalServerError)
-		return
-	}
-	out := make([]apiBoard, 0, len(payload.Boards))
-	for i, b := range payload.Boards {
+	out := make([]apiBoard, 0, len(boards))
+	for _, b := range boards {
+		// Identity fallbacks mirror render's ladder for the pathological
+		// case where a board's snapshot failed to derive (unreadable
+		// tracked file): the entry still names the board, and its zeroed
+		// counts match the zeroed detail payload exactly.
 		entry := apiBoard{
-			Name:     b.Name,
-			Slug:     b.Slug,
+			Name:     serveBoardName(b),
+			Slug:     serveBoardSlug(b),
 			Topology: b.Topology,
-			Total:    b.Derived.TotalNonFix,
-			Done:     b.Derived.CompleteCount,
-			Open:     b.Derived.OpenCount,
 		}
-		// BT-075 additive fields (R2): the snapshot-time validate pill and
-		// loaded_at ride along when the snapshot cache has the board.
-		if i < len(boards) {
-			if snap := s.snapshotFor(boards[i]); snap != nil {
-				entry.ValidatePill = uiValidateFromSnapshot(snap).Pill
-				entry.LoadedAt = snap.loadedAt.Format(time.RFC3339)
+		if snap := s.snapshotFor(b); snap != nil {
+			// BT-075 additive fields (R2): the snapshot-time validate pill
+			// and loaded_at ride along with the snapshot counts.
+			uv := uiValidateFromSnapshot(snap)
+			entry.ValidatePill = uv.Pill
+			entry.LoadedAt = snap.loadedAt.Format(time.RFC3339)
+			if p := snap.payload; p.Slug != "" {
+				entry.Name = p.Name
+				entry.Slug = p.Slug
+				entry.Topology = p.Topology
+				entry.Total = p.Derived.TotalNonFix
+				entry.Done = p.Derived.CompleteCount
+				entry.Open = p.Derived.OpenCount
 			}
 		}
 		out = append(out, entry)
