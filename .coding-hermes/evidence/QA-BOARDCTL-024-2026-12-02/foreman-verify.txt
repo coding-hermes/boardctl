@@ -1,0 +1,41 @@
+Evidence — QA-BOARDCTL-024 (show --json shape), tick boardctl-foreman-2026-12-02-01-32-19
+
+Product commits (worker branches, landed ff to origin/main):
+- wt/QA-BOARDCTL-024 worker commit f022669 (rebased dc33cfe after main advanced with the wave-dispatch board commit 95f75c1; stale-base rule applied) -> merged dc33cfe
+- README AC4 arm (foreman-direct): c1311c2 "docs: pin show --json shape in the comment-view example"
+
+Red proof (pre-fix, red run by the worker, re-run by foreman on the un-fixed binary):
+- go test -count=1 -run TestQABoardctl024ShowJSONFoundAndMissing ./cmd/boardctl -> FAIL: show --json is not one JSON object: cannot unmarshal array; stdout []
+
+Foreman verification at merged main (dc33cfe, re-verified c1311c2):
+- go build ./... rc0; go vet ./... rc0; go test -count=1 ./... 17 packages ok; make fmt-check rc0
+- bin/boardctl -C . show QA-BOARDCTL-024 --json | jq -e '.id=="QA-BOARDCTL-024"' -> true (FOUND arm, exit 0)
+- bin/boardctl -C . show ZZ-NO-SUCH-ID --json -> "boardctl: task ZZ-NO-SUCH-ID not found (searched tasks.jsonl and fixtures.jsonl)", rc1 (MISSING arm)
+- show --help now documents: "--json shape: one JSON object — the task row itself (top-level "id"; no thread, rollup, or event lines)"
+- Decision recorded: bare show <id> --json = the single task-row object; the BT-099 comment thread stays a stable array under --events --json (README.md comment-view example updated in c1311c2; bt099_cli_test.go updated and green in dc33cfe).
+
+CI: run(s) on dc33cfe and c1311c2 checked at close (see row ci_result).
+
+Judge: .gitreins/history/2026-12-02/<run-dir> (filled at close)
+
+Seat disclosure: requested mimo-v2.6-flash@opencode-go (authoritative lane); opencode-go model-down exclusions live in ~/.hermes/model-chains/chains.json (2026-12-01T10:50:26Z, glm-5.3-flash + deepseek-v4.1-flash) + 47 GoUsageLimitError records; CLI transport down (session.create refused, gateway.log state.db writer-mutex 20:04-20:41Z). Worker served by morph mirror: morph-kimik31 @ api.morphllm.com/v1 (session d5087b96-8e8, gateway-direct /v1/responses). Products independently gate-verified by the foreman regardless of seat.
+
+=== R2: judge finding fixed by fixup worker (tick boardctl-foreman-2026-12-02-01-32-19) ===
+Judge 2d218ef3 FAILed derived arm: README:299-301 claimed `show <id> --events --json` emits the thread
+array while the binary returned the row object (asJSON branch returned before event handling); the
+BT-099 thread-JSON capability had been removed rather than disambiguated. Adjacent stale claims:
+internal/board/comment.go:81-82 and specs/BT-099-subtasks-comments.md:107-108.
+Fixup worker (worktree /home/kara/worktrees/boardctl-QA-BOARDCTL-024-R2, branch wt/QA-BOARDCTL-024-R2,
+session 954ee187-15e) commit f765668 -> rebased 3f903a9 onto cf674eb (6 files, +103/-20).
+Foreman verification at merged 3f903a9:
+  go build ./... rc0; go vet ./... rc0; go test -count=1 ./... 17/17 ok; make fmt-check rc0
+  live probes (freshly built bin/boardctl):
+    show QA-BOARDCTL-024 --json           -> one JSON object, .id == QA-BOARDCTL-024
+    show QA-BOARDCTL-024 --events --json  -> [] exit 0 (comment-free row)
+    fixture board (2 comments):           -> [{"event_id":1,"author":"bane","body":"first","in_reply_to":null},
+                                             {"event_id":2,"author":"foreman","body":"reply","in_reply_to":1}]
+    show <missing> --json                 -> rc1, stderr not-found, empty stdout
+  show --help documents both shapes ("--json shape (alone)" / "--events --json shape").
+Judge runs: 2d218ef3 (FAIL, real finding -> fixed), 4e2d237a (7/7 items PASS; overall FAIL only from the
+ungraded-criteria artifact of a one-prose-blob criterion), re-judged with per-line PROOF/FAILIF criteria.
+Merged commit: 3f903a9; pushed to origin/main (0 unpushed).

@@ -1,54 +1,73 @@
 {
-  "tick_id": "boardctl-foreman-2026-12-02-01-32-19",
-  "project": "boardctl",
-  "wave_budget": 12,
-  "mode": "wave",
-  "base": "origin/main",
-  "base_sha": "76cf112",
-  "recovery": "Recovered wave boardctl-foreman-2026-12-01-22-48-00 first: both workers verified landed+merged (943504a, bc3ce5c), rows complete, branches deleted, worktrees reaped, manifest finished_at stamped (commit 76cf112).",
-  "independence": "QA-BOARDCTL-024 touches cmd/boardctl/main.go (show --json path) + a regression test file; README-015 touches README.md drift-check block and release-drift table only. Disjoint file sets, no depends_on edges. The code worker's AC4 README arm is deliberately deferred to foreman closeout to avoid a README.md write collision with README-015.",
-  "tasks": [
-    {
-      "task_id": "QA-BOARDCTL-024",
-      "title": "show <id> --json emits [] for an existing row while plain show prints it",
-      "execution_repo": "/home/kara/coding-hermes-boardctl",
-      "worktree": "/home/kara/worktrees/boardctl-QA-BOARDCTL-024",
-      "branch": "wt/QA-BOARDCTL-024",
-      "base": "origin/main",
-      "base_sha": "76cf112",
-      "worker_model": "mimo-v2.6-flash",
-      "worker_provider": "opencode-go",
-      "files": [
-        "cmd/boardctl/main.go",
-        "cmd/boardctl/ (regression test)"
-      ],
-      "foreman_note": "AC4 README arm deferred to foreman closeout (README.md owned by sibling README-015 worker this wave); --help + test pin of the chosen shape IS in scope.",
-      "outcome": "dispatched (gateway-direct, seat disclosed)"
-    },
-    {
-      "task_id": "README-015",
-      "title": "README drift-check commands hardcoded at v0.1.11 exit non-zero on a clean published tip",
-      "execution_repo": "/home/kara/coding-hermes-boardctl",
-      "worktree": "/home/kara/worktrees/boardctl-README-015",
-      "branch": "wt/README-015",
-      "base": "origin/main",
-      "base_sha": "76cf112",
-      "worker_model": "mimo-v2.6-flash",
-      "worker_provider": "opencode-go",
-      "files": [
-        "README.md"
-      ],
-      "foreman_note": "README.md only; wrong-tag negative control must still exit non-zero (gate not weakened); paste verbatim command+rc in summary.",
-      "outcome": "dispatched (gateway-direct, seat disclosed)"
-    }
-  ],
-  "worker_seats": "requested mimo-v2.6-flash@opencode-go per lane config; prior tick 22-48-00 hit 429 max-75 on opencode-go \u2014 verify seat after first call and disclose any reroute.",
-  "dispatched_at": "2026-12-02T02:08:00Z",
-  "finished_at": null,
-  "dispatch_mode": "gateway HTTP API (gateway-direct-dispatch): CLI hermes chat session.create refused 2 waves (4 procs, gateway.log: state.db writer-mutex lock 20:04-20:41Z); HTTP smoke 200 at 142s (starved loop), workers fired 02:07:5xZ",
-  "seat_disclosure": "Requested mimo-v2.6-flash@opencode-go-2; served morph mirror (morph-dsv41flash-1017 @ api.morphllm.com) + morph-kimik31. chains.json exclusions live for provider opencode-go (model-down 2026-12-01T10:50:26Z glm-5.3-flash + deepseek-v4.1-flash) and 47 GoUsageLimitError records; CLI transport down (session.create). Qualifying failure under lane rule; products independently gate-verified by foreman before merge.",
-  "sessions": {
-    "QA-BOARDCTL-024": "d5087b96-8e8",
-    "README-015": "5524a43a-3ae"
+ "tick_id": "boardctl-foreman-2026-12-02-01-32-19",
+ "project": "boardctl",
+ "wave_budget": 12,
+ "mode": "wave",
+ "base": "origin/main",
+ "base_sha": "76cf112",
+ "recovery": "Recovered wave boardctl-foreman-2026-12-01-22-48-00 first: both workers verified landed+merged (943504a, bc3ce5c), rows complete, branches deleted, worktrees reaped, manifest finished_at stamped (commit 76cf112).",
+ "independence": "QA-BOARDCTL-024 touches cmd/boardctl/main.go (show --json path) + a regression test file; README-015 touches README.md drift-check block and release-drift table only. Disjoint file sets, no depends_on edges. The code worker's AC4 README arm is deliberately deferred to foreman closeout to avoid a README.md write collision with README-015.",
+ "tasks": [
+  {
+   "task_id": "QA-BOARDCTL-024",
+   "title": "show <id> --json emits [] for an existing row while plain show prints it",
+   "execution_repo": "/home/kara/coding-hermes-boardctl",
+   "worktree": "/home/kara/worktrees/boardctl-QA-BOARDCTL-024",
+   "branch": "wt/QA-BOARDCTL-024",
+   "base": "origin/main",
+   "base_sha": "76cf112",
+   "worker_model": "mimo-v2.6-flash",
+   "worker_provider": "opencode-go",
+   "files": [
+    "cmd/boardctl/main.go",
+    "cmd/boardctl/ (regression test)"
+   ],
+   "foreman_note": "AC4 README arm deferred to foreman closeout (README.md owned by sibling README-015 worker this wave); --help + test pin of the chosen shape IS in scope.",
+   "outcome": "dispatched (gateway-direct, seat disclosed)"
+  },
+  {
+   "task_id": "README-015",
+   "title": "README drift-check commands hardcoded at v0.1.11 exit non-zero on a clean published tip",
+   "execution_repo": "/home/kara/coding-hermes-boardctl",
+   "worktree": "/home/kara/worktrees/boardctl-README-015",
+   "branch": "wt/README-015",
+   "base": "origin/main",
+   "base_sha": "76cf112",
+   "worker_model": "mimo-v2.6-flash",
+   "worker_provider": "opencode-go",
+   "files": [
+    "README.md"
+   ],
+   "foreman_note": "README.md only; wrong-tag negative control must still exit non-zero (gate not weakened); paste verbatim command+rc in summary.",
+   "outcome": "dispatched (gateway-direct, seat disclosed)"
   }
+ ],
+ "worker_seats": "requested mimo-v2.6-flash@opencode-go per lane config; prior tick 22-48-00 hit 429 max-75 on opencode-go \u2014 verify seat after first call and disclose any reroute.",
+ "dispatched_at": "2026-12-02T02:08:00Z",
+ "finished_at": "2026-12-02T04:36:00Z",
+ "dispatch_mode": "gateway HTTP API (gateway-direct-dispatch): CLI hermes chat session.create refused 2 waves (4 procs, gateway.log: state.db writer-mutex lock 20:04-20:41Z); HTTP smoke 200 at 142s (starved loop), workers fired 02:07:5xZ",
+ "seat_disclosure": "Requested mimo-v2.6-flash@opencode-go-2; served morph mirror (morph-dsv41flash-1017 @ api.morphllm.com) + morph-kimik31. chains.json exclusions live for provider opencode-go (model-down 2026-12-01T10:50:26Z glm-5.3-flash + deepseek-v4.1-flash) and 47 GoUsageLimitError records; CLI transport down (session.create). Qualifying failure under lane rule; products independently gate-verified by foreman before merge.",
+ "sessions": {
+  "QA-BOARDCTL-024": "d5087b96-8e8",
+  "README-015": "5524a43a-3ae"
+ },
+ "outcome": {
+  "README-015": {
+   "status": "complete",
+   "merged": "2960b66",
+   "judge": "e7a47946 PASS (3/3)",
+   "closed": "cf674eb"
+  },
+  "QA-BOARDCTL-024": {
+   "status": "complete",
+   "worker": "dc33cfe",
+   "fixup": "3f903a9 (R2, judge-driven)",
+   "judge_final": "96a91352 PASS (0 ungraded)",
+   "judges": "2d218ef3 FAIL(real finding)->fixed; 4e2d237a 7/7 PASS, ungraded-artifact; 96a91352 clean PASS"
+  },
+  "recovery": {
+   "note": "prior-tick wave boardctl-foreman-2026-12-01-22-48-00 had 0 preserved worker branches; nothing to re-gate. Worktrees reaped; merged branches deleted."
+  },
+  "seat_disclosure": "requested mimo-v2.6-flash@opencode-go; served morph-dsv41flash-1017 @ api.morphllm.com and hf:zai-org/GLM-5.3-Flash; opencode-go model-down 2026-12-01T10:50:26Z + 47 GoUsageLimitError; hermes chat session.create refused (state.db writer mutex) -> gateway-direct /v1/responses"
+ }
 }
