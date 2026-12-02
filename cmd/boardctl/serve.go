@@ -767,7 +767,7 @@ func importZip(r io.ReaderAt, size int64, root string, sess *uploadSession) *upl
 			sess.warns = append(sess.warns, "zip entry rejected (degenerate name): "+name)
 			continue
 		}
-		if zipEntryEscapesRoot(name) {
+		if filenameEscapesRoot(name) {
 			sess.warns = append(sess.warns, "zip entry neutralized into the extraction root: "+name)
 		}
 		if err := writeZipEntry(zf, clean); err != nil {
@@ -791,11 +791,13 @@ func safeJoin(root, name string) (string, bool) {
 	return filepath.Join(root, filepath.FromSlash(p)), true
 }
 
-// zipEntryEscapesRoot reports whether name, read as a relative path, tries
-// to climb above the extraction root. safeJoin NEUTRALIZES such names into
-// the root; this predicate is only for the upload report, which must say
-// what happened instead of leaving the entry invisible.
-func zipEntryEscapesRoot(name string) bool {
+// filenameEscapesRoot reports whether name, read as a relative path, tries
+// to climb above the upload/extraction root. It is the shared escape
+// predicate for BOTH upload arms: the zip arm (importZip) and the
+// webkitdirectory folder arm (extractFolder). safeJoin NEUTRALIZES such
+// names into the root; this predicate is only for the upload report, which
+// must say what happened instead of leaving the entry invisible.
+func filenameEscapesRoot(name string) bool {
 	rel := path.Clean(filepath.ToSlash(name))
 	return rel == ".." || strings.HasPrefix(rel, "../")
 }
@@ -855,11 +857,19 @@ func extractFolder(files []*multipart.FileHeader, root string, sess *uploadSessi
 	for _, fh := range files {
 		name := wireFilename(fh)
 		// Some browsers include a leading chosen-directory component or
-		// backslashes; normalize. Zip-slip guard applies equally here.
+		// backslashes; normalize. Zip-slip guard applies equally here
+		// (QA-BOARDCTL-025: same warning contract as the zip arm —
+		// safeJoin ok=false fires ONLY for degenerate names that clean
+		// to "/" (empty, ".", "..", "/"), which name no file and are
+		// rejected; an ESCAPING name is neutralized back into the root,
+		// and the report must say so instead of leaving it invisible).
 		clean, ok := safeJoin(root, name)
 		if !ok {
-			sess.warns = append(sess.warns, "file part rejected (escapes the upload root): "+name)
+			sess.warns = append(sess.warns, "file part rejected (degenerate name): "+name)
 			continue
+		}
+		if filenameEscapesRoot(name) {
+			sess.warns = append(sess.warns, "file part neutralized into the upload root: "+name)
 		}
 		// Directories in the upload have no parts of their own, so create
 		// every parent as the files demand it (mirrors writeZipEntry).
