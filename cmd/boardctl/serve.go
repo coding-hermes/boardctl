@@ -668,9 +668,19 @@ func (s *serveServer) handleUpload(w http.ResponseWriter, r *http.Request) {
 	// caller posting a mis-named part or a tree without the board pair saw
 	// success. The still-200 verdict is deliberate: the -C board renders,
 	// only the upload contributed nothing.
+	//
+	// QA-BOARDCTL-023: extraction warnings (neutralized zip-slip entries,
+	// rejected degenerate names) ride the same report-level notice instead
+	// of staying stderr-only. Each warning names its entry and disposition.
 	var uploadNotice string
+	if len(sess.warns) > 0 {
+		uploadNotice = strings.Join(sess.warns, "; ")
+	}
 	if len(boards) == 0 && len(s.cBoards) > 0 {
-		uploadNotice = zeroBoardsNotice
+		if uploadNotice != "" {
+			uploadNotice += "; "
+		}
+		uploadNotice += zeroBoardsNotice
 	}
 	if total > maxBoardsPerUpload {
 		http.Error(w, fmt.Sprintf("upload registers %d boards; cap is %d", total, maxBoardsPerUpload), http.StatusRequestEntityTooLarge)
@@ -738,9 +748,10 @@ type uploadError struct {
 // a hostile entry like ../../evil.txt never escapes root — safeJoin
 // NEUTRALIZES it by cleaning the path back INTO the extraction root, so the
 // entry is extracted at root/evil.txt rather than dropped; only degenerate
-// names that clean to "/" are rejected, and the report still renders). r is
-// typically a multipart.File (which is an io.ReaderAt) or a *bytes.Reader
-// in tests.
+// names that clean to "/" are rejected, and the report still renders). Each
+// such disposition is recorded in sess.warns, which handleUpload surfaces as
+// the report-level upload_notice. r is typically a multipart.File (which is
+// an io.ReaderAt) or a *bytes.Reader in tests.
 func importZip(r io.ReaderAt, size int64, root string, sess *uploadSession) *uploadError {
 	zr, err := zip.NewReader(r, size)
 	if err != nil {
@@ -753,8 +764,11 @@ func importZip(r io.ReaderAt, size int64, root string, sess *uploadSession) *upl
 		}
 		clean, ok := safeJoin(root, name)
 		if !ok {
-			sess.warns = append(sess.warns, "zip entry rejected (escapes the archive root): "+name)
+			sess.warns = append(sess.warns, "zip entry rejected (degenerate name): "+name)
 			continue
+		}
+		if zipEntryEscapesRoot(name) {
+			sess.warns = append(sess.warns, "zip entry neutralized into the extraction root: "+name)
 		}
 		if err := writeZipEntry(zf, clean); err != nil {
 			return &uploadError{http.StatusBadRequest, "extract zip: " + err.Error()}
@@ -775,6 +789,15 @@ func safeJoin(root, name string) (string, bool) {
 		return "", false
 	}
 	return filepath.Join(root, filepath.FromSlash(p)), true
+}
+
+// zipEntryEscapesRoot reports whether name, read as a relative path, tries
+// to climb above the extraction root. safeJoin NEUTRALIZES such names into
+// the root; this predicate is only for the upload report, which must say
+// what happened instead of leaving the entry invisible.
+func zipEntryEscapesRoot(name string) bool {
+	rel := path.Clean(filepath.ToSlash(name))
+	return rel == ".." || strings.HasPrefix(rel, "../")
 }
 
 func writeZipEntry(zf *zip.File, dest string) error {

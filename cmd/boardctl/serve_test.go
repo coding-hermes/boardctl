@@ -396,6 +396,95 @@ func TestServeZipSlipDefense(t *testing.T) {
 	}
 }
 
+// TestServeZipSlipEntryNoticeAndContainment pins QA-BOARDCTL-023: a
+// neutralized zip entry is named in the uploader REPORT notice (not only on
+// server stderr), while the entry still lands INSIDE the extraction root.
+func TestServeZipSlipEntryNoticeAndContainment(t *testing.T) {
+	outsideDir := t.TempDir()
+	canary := filepath.Join(outsideDir, "evil.txt")
+
+	root := t.TempDir()
+	dirA := seedServeBoard(t, filepath.Join(root, "solo"), "A")
+	zipBytes := zipFromPaths(t, root,
+		filepath.Join(dirA, "tasks.jsonl"), filepath.Join(dirA, "events.jsonl"))
+
+	var withSlip bytes.Buffer
+	zr, err := zip.NewReader(bytes.NewReader(zipBytes), int64(len(zipBytes)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	zw := zip.NewWriter(&withSlip)
+	for _, f := range zr.File {
+		if err := zw.Copy(f); err != nil {
+			t.Fatal(err)
+		}
+	}
+	w, err := zw.Create("../../evil.txt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := w.Write([]byte("pwned")); err != nil {
+		t.Fatal(err)
+	}
+	w, err = zw.Create("a/../..")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := w.Write([]byte("degenerate")); err != nil {
+		t.Fatal(err)
+	}
+	if err := zw.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	srv := newServeServer(nil)
+	rec := postUpload(srv.routes(), map[string][]byte{"zip": withSlip.Bytes()})
+	if rec.Code != http.StatusOK {
+		t.Fatalf("upload status = %d, want 200; body: %s", rec.Code, rec.Body.String())
+	}
+	payload := mustIslandPayload(t, rec.Body.String())
+	if !strings.Contains(payload.UploadNotice, "../../evil.txt") {
+		t.Fatalf("payload upload_notice = %q, want it to name ../../evil.txt", payload.UploadNotice)
+	}
+	if !strings.Contains(payload.UploadNotice, "neutralized into the extraction root") {
+		t.Fatalf("payload upload_notice = %q, want neutralization disposition", payload.UploadNotice)
+	}
+	if strings.Contains(payload.UploadNotice, "rejected (escapes") {
+		t.Fatalf("payload upload_notice = %q, want no rejected/escapes wording for a neutralized entry", payload.UploadNotice)
+	}
+	if !strings.Contains(payload.UploadNotice, "zip entry rejected (degenerate name): a/../..") {
+		t.Fatalf("payload upload_notice = %q, want the degenerate entry rejected by name", payload.UploadNotice)
+	}
+	if !strings.Contains(rec.Body.String(), "../../evil.txt") {
+		t.Fatal("rendered report does not carry the entry notice")
+	}
+	if _, err := os.Stat(canary); err == nil {
+		t.Fatal("zip-slip: evil.txt was created OUTSIDE the extraction root")
+	}
+
+	srv.lock()
+	var sessRoot string
+	if len(srv.sessions) == 1 {
+		sessRoot = srv.sessions[0].root
+	}
+	srv.unlock()
+	if sessRoot == "" {
+		t.Fatal("no live session after upload")
+	}
+	escapedDest := filepath.Clean(filepath.Join(sessRoot, "../../evil.txt"))
+	if _, err := os.Stat(escapedDest); err == nil {
+		t.Fatalf("zip-slip: un-neutralized destination %s exists outside the extraction root", escapedDest)
+	}
+	inside := filepath.Join(sessRoot, "evil.txt")
+	got, err := os.ReadFile(inside)
+	if err != nil {
+		t.Fatalf("neutralized entry missing at extraction root %s: %v", inside, err)
+	}
+	if string(got) != "pwned" {
+		t.Fatalf("neutralized entry content = %q, want pwned", got)
+	}
+}
+
 // TestServeOversizeCap413: a payload over the cap is rejected 413 with a
 // readable message and the server still serves afterwards (7.2.6).
 func TestServeOversizeCap413(t *testing.T) {
