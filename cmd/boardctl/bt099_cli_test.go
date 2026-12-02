@@ -154,29 +154,22 @@ func TestBT099_CLIShowThread(t *testing.T) {
 	if !strings.Contains(stdout, "COMMENTS (2)") || !strings.Contains(stdout, "  #2") || !strings.Contains(stdout, "    #3") {
 		t.Fatalf("show thread render missing:\n%s\n--- want fragment\n%s", stdout, want)
 	}
-	// --json: the thread as a stable array with the exact schema.
+	// --json: QA-BOARDCTL-024 pins the shape to the ROW object (the BT-099
+	// thread-only array made an existing row read as []). The thread remains
+	// available on the plain-text surface above.
 	jsonOut, _, code := bt098CLIRun(t, "-C", dir, "show", "EXIST-1", "--json")
 	if code != 0 {
 		t.Fatalf("show --json exit = %d", code)
 	}
-	var thread []struct {
-		EventID   int64  `json:"event_id"`
-		TS        string `json:"ts"`
-		Author    string `json:"author"`
-		Body      string `json:"body"`
-		InReplyTo *int64 `json:"in_reply_to"`
+	var row struct {
+		ID string `json:"id"`
 	}
-	if err := json.Unmarshal([]byte(jsonOut), &thread); err != nil {
-		t.Fatalf("show --json is not a JSON array: %v\n%s", err, jsonOut)
+	if err := json.Unmarshal([]byte(jsonOut), &row); err != nil {
+		t.Fatalf("show --json is not a JSON object: %v\n%s", err, jsonOut)
 	}
-	if len(thread) != 2 || thread[0].EventID != 2 || thread[1].EventID != 3 ||
-		thread[0].Author != "bane" || thread[1].Body != "the reply" ||
-		thread[1].InReplyTo == nil || *thread[1].InReplyTo != 2 || thread[0].InReplyTo != nil {
-		t.Fatalf("thread JSON = %+v", thread)
+	if row.ID != "EXIST-1" {
+		t.Fatalf("show --json .id = %q, want EXIST-1\n%s", row.ID, jsonOut)
 	}
-	// A parentless comment board renders no COMMENTS block at all.
-	stdout, _, _ = bt098CLIRun(t, "-C", dir, "show", "EXIST-1", "--json")
-	_ = stdout
 }
 
 // TestBT099_CLIDecomposeScaffolds: sequential chain shape on the wire, the

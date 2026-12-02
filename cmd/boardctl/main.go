@@ -711,14 +711,16 @@ func cmdShow(dir string, args []string) error {
 	fs := newFlagSet("show")
 	args = reorderArgs(args, valueFlags("C"))
 	withEvents := fs.Bool("events", false, "also print events for the task")
-	// BT-099: --json emits the comment thread as a stable array of
-	// {event_id, ts, author, body, in_reply_to} instead of the row body.
-	asJSON := fs.Bool("json", false, "emit the comment thread as a JSON array (stable: ordered by event id) instead of the row body")
+	// QA-BOARDCTL-024: --json is the machine-readable form of the command's
+	// primary output: exactly ONE task-row JSON object (top-level "id"), never
+	// the comment thread. A thread-only array made an existing row read as [].
+	asJSON := fs.Bool("json", false, "emit exactly one JSON object: the task row (top-level \"id\")")
 	skipBad := useSkipBad(fs)
 	var cdir string
 	addCFlag(fs, &cdir)
 	fs.Usage = func() {
 		_, _ = fmt.Fprintf(fs.Output(), "boardctl show <id> [--events] [--json] [--skip-bad-lines] [-C dir]\n")
+		_, _ = fmt.Fprintf(fs.Output(), "  --json shape: one JSON object — the task row itself (top-level \"id\"; no thread, rollup, or event lines)\n")
 	}
 	if err := parseFlags(fs, args); err != nil {
 		return err
@@ -742,21 +744,19 @@ func cmdShow(dir string, args []string) error {
 	if row == nil {
 		return fmt.Errorf("task %q not found (searched tasks.jsonl and fixtures.jsonl)", id)
 	}
+	if *asJSON {
+		// Pin the shape: ONE JSON object — the task row exactly as plain show
+		// prints it, with no comment thread, rollup, or event lines appended.
+		pretty, err := board.MarshalRowJSON(row)
+		if err != nil {
+			return err
+		}
+		_, _ = fmt.Fprintf(os.Stdout, "%s\n", pretty)
+		return exitError(reportSkipped(b))
+	}
 	thread, err := showCommentThread(b, id)
 	if err != nil {
 		return err
-	}
-	if *asJSON {
-		if thread == nil {
-			thread = []commentEntry{}
-		}
-		enc := json.NewEncoder(os.Stdout)
-		enc.SetEscapeHTML(false)
-		enc.SetIndent("", "  ")
-		if err := enc.Encode(thread); err != nil {
-			return err
-		}
-		return exitError(reportSkipped(b))
 	}
 	pretty, err := board.MarshalRowJSON(row)
 	if err != nil {
