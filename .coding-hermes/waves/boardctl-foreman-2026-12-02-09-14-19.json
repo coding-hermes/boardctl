@@ -1,0 +1,65 @@
+{
+  "tick_id": "boardctl-foreman-2026-12-02-09-14-19",
+  "project": "boardctl",
+  "wave_budget": 12,
+  "mode": "wave",
+  "base": "origin/main",
+  "base_sha": "1caaa53",
+  "recovery": "No inherited wave in flight: previous manifest boardctl-foreman-2026-12-02-01-32-19 reads finished_at 2026-12-02T04:36:00Z; working tree clean, origin/main..HEAD = 0.",
+  "independence": "QA-BOARDCTL-025 touches cmd/boardctl/serve.go plus its Go test only. DOC-42 and README-017 both touch README.md but in disjoint seams (front-door operator docs vs the Development section near line 2012); no depends_on edges on any of the three rows. Serial merge order: QA-BOARDCTL-025, then DOC-42, then README-017, gating each merge.",
+  "premise_checks": {
+    "QA-BOARDCTL-025": "code-read at HEAD 1caaa53: extractFolder (cmd/boardctl/serve.go:852+) calls safeJoin but never appends to sess.warns for names that escape the root, and its refusal branch says 'file part rejected (escapes the upload root)' although safeJoin only refuses degenerate names (path cleans to '/'). Zip arm (importZip) already warns on both dispositions.",
+    "DOC-42": "grep -n 'normalize-statuses' README.md -> 0 hits while the built binary lists the subcommand; README documents normalize-board (line 1253) and update --normalize but not the board-wide status normalizer.",
+    "README-017": "grep -n -i vendor README.md -> one prose hit (line 2156, dependency vendoring) and zero mentions of vendor-check / vendor-strip; Makefile has vendor-check (101) and vendor-strip (108); .github/workflows/ci.yml runs a Vendor-check step (41)."
+  },
+  "out_of_scope_rows_observed": {
+    "BT-094": "P1 gateway mem-sync thread leak: re-measured this tick, `ps -eLf | grep -c mem-sync` = 2 (row measured 300 on 2026-11-05). Not a boardctl-repo surface; left pending, no re-file.",
+    "BT-095": "P2 headless-browser reaper: 32 chrome processes live on this host; harness/gateway surface outside this repo; left pending.",
+    "QA-BOARDCTL-019, QA-BOARDCTL-011, QA-BOARDCTL-018, QA-BOARDCTL-010, QA-BOARDCTL-009, QA-BOARDCTL-FOREMAN-2-R2": "harness/gitreins surfaces under ~/.hermes, outside the boardctl repository; not dispatched from this lane.",
+    "DF-BOARDCTL-066": "owner/externally gated on bunker-mvp disk headroom; untouched."
+  },
+  "tasks": [
+    {
+      "task_id": "QA-BOARDCTL-025",
+      "title": "serve folder uploads: notice for neutralized escaping parts; fix degenerate-branch wording",
+      "execution_repo": "/home/kara/coding-hermes-boardctl",
+      "worktree": "/home/kara/worktrees/coding-hermes-boardctl-QA-BOARDCTL-025",
+      "branch": "wt/QA-BOARDCTL-025",
+      "base": "origin/main",
+      "base_sha": "1caaa53",
+      "worker_model": "mimo-v2.6-flash",
+      "worker_provider": "opencode-go",
+      "files": ["cmd/boardctl/serve.go", "cmd/boardctl/serve_test.go"],
+      "outcome": "dispatched"
+    },
+    {
+      "task_id": "DOC-42",
+      "title": "Document normalize-statuses for operators in the README front door",
+      "execution_repo": "/home/kara/coding-hermes-boardctl",
+      "worktree": "/home/kara/worktrees/coding-hermes-boardctl-DOC-42",
+      "branch": "wt/DOC-42",
+      "base": "origin/main",
+      "base_sha": "1caaa53",
+      "worker_model": "mimo-v2.6-flash",
+      "worker_provider": "opencode-go",
+      "files": ["README.md"],
+      "outcome": "dispatched"
+    },
+    {
+      "task_id": "README-017",
+      "title": "README: document the vendor gates",
+      "execution_repo": "/home/kara/coding-hermes-boardctl",
+      "worktree": "/home/kara/worktrees/coding-hermes-boardctl-README-017",
+      "branch": "wt/README-017",
+      "base": "origin/main",
+      "base_sha": "1caaa53",
+      "worker_model": "mimo-v2.6-flash",
+      "worker_provider": "opencode-go",
+      "files": ["README.md"],
+      "outcome": "dispatched"
+    }
+  ],
+  "worker_seats": "Requested mimo-v2.6-flash@opencode-go per lane config. Seat probe before dispatch: `hermes chat -q 'Reply with exactly: SEAT_OK' -m mimo-v2.6-flash --provider opencode-go -Q` returned SEAT_OK, but state.db session_model_usage for that session reads model=glm-5.3-flash billing_provider=zai-glm-default billing_base_url=https://api.z.ai/api/coding/paas/v4/ — same reroute with provider opencode-go-2 and with model id xiaomi/mimo-v2.6-flash. Requested seat is not served by the router chain; served seat disclosed, products to be gate-verified by the foreman before merge.",
+  "dispatched_at": null,
+  "finished_at": null
+}
