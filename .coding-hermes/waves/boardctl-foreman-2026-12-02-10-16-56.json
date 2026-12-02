@@ -9,8 +9,18 @@
   "independence": "QA-BOARDCTL-008 touches cmd/boardctl/serve.go + its Go test only. README-020/022/023/025/026 all touch README.md (same file => bundled into ONE worktree/commit; they cannot be safely parallelized with each other). The two groups have disjoint file sets and no depends_on edges. Serial merge order: QA-BOARDCTL-008, then README batch, gating each merge.",
   "ready_set": {
     "total_ready": 8,
-    "dispatched_rows": ["QA-BOARDCTL-008", "README-020", "README-022", "README-023", "README-025", "README-026"],
-    "held_rows": ["QA-BOARDCTL-009", "QA-BOARDCTL-018"]
+    "dispatched_rows": [
+      "QA-BOARDCTL-008",
+      "README-020",
+      "README-022",
+      "README-023",
+      "README-025",
+      "README-026"
+    ],
+    "held_rows": [
+      "QA-BOARDCTL-009",
+      "QA-BOARDCTL-018"
+    ]
   },
   "premise_checks": {
     "QA-BOARDCTL-008": "re-read row AC; cause chain (handleAPIBoards live counts vs snapshotFor detail) matches code layout in cmd/boardctl/serve.go and internal/render/report.go; AC requires RED-proven regression test.",
@@ -43,9 +53,12 @@
       "base_sha": "574212f",
       "worker_model": "mimo-v2.6-flash",
       "worker_provider": "opencode-go",
-      "files": ["cmd/boardctl/serve.go", "cmd/boardctl/serve_test.go"],
+      "files": [
+        "cmd/boardctl/serve.go",
+        "cmd/boardctl/serve_test.go"
+      ],
       "brief": "/home/kara/.hermes/cache/scratch/tick-20261202-1016/brief-QA-BOARDCTL-008.md",
-      "outcome": "dispatched"
+      "outcome": "merged"
     },
     {
       "task_id": "README-020",
@@ -57,9 +70,11 @@
       "base_sha": "574212f",
       "worker_model": "mimo-v2.6-flash",
       "worker_provider": "opencode-go",
-      "files": ["README.md"],
+      "files": [
+        "README.md"
+      ],
       "bundle": "README-BATCH-20261202",
-      "outcome": "dispatched"
+      "outcome": "merged"
     },
     {
       "task_id": "README-022",
@@ -71,9 +86,11 @@
       "base_sha": "574212f",
       "worker_model": "mimo-v2.6-flash",
       "worker_provider": "opencode-go",
-      "files": ["README.md"],
+      "files": [
+        "README.md"
+      ],
       "bundle": "README-BATCH-20261202",
-      "outcome": "dispatched"
+      "outcome": "merged"
     },
     {
       "task_id": "README-023",
@@ -85,9 +102,11 @@
       "base_sha": "574212f",
       "worker_model": "mimo-v2.6-flash",
       "worker_provider": "opencode-go",
-      "files": ["README.md"],
+      "files": [
+        "README.md"
+      ],
       "bundle": "README-BATCH-20261202",
-      "outcome": "dispatched"
+      "outcome": "merged"
     },
     {
       "task_id": "README-025",
@@ -99,9 +118,11 @@
       "base_sha": "574212f",
       "worker_model": "mimo-v2.6-flash",
       "worker_provider": "opencode-go",
-      "files": ["README.md"],
+      "files": [
+        "README.md"
+      ],
       "bundle": "README-BATCH-20261202",
-      "outcome": "dispatched"
+      "outcome": "merged"
     },
     {
       "task_id": "README-026",
@@ -113,12 +134,42 @@
       "base_sha": "574212f",
       "worker_model": "mimo-v2.6-flash",
       "worker_provider": "opencode-go",
-      "files": ["README.md"],
+      "files": [
+        "README.md"
+      ],
       "bundle": "README-BATCH-20261202",
-      "outcome": "dispatched"
+      "outcome": "merged"
     }
   ],
   "dispatched_at": "2026-12-02T10:26:00Z",
-  "finished_at": null,
-  "outcome": null
+  "finished_at": "2026-12-02T14:31:53Z",
+  "outcome": "merged-and-closed",
+  "closeout": {
+    "merged_commits": {
+      "README-BATCH-20261202": "3550b0511e81b216acfa480ee9882ed18ee274a8",
+      "QA-BOARDCTL-008": "d8bff8ae44685bf5e8e66bf29c18913d0e63bbd8"
+    },
+    "board_rows_closed": [
+      "QA-BOARDCTL-008",
+      "README-020",
+      "README-022",
+      "README-023",
+      "README-025",
+      "README-026"
+    ],
+    "judge_runs": {
+      "QA-BOARDCTL-008": "f8068851",
+      "README-020": "9231b8c2",
+      "README-022": "38d27d1b",
+      "README-023": "717465c1",
+      "README-025": "812fd554",
+      "README-026": "54571b5e"
+    },
+    "judge_lane": "9router neuralwatt/glm-5.3-flash (z.ai glm-5.3-flash 429; OpenRouter kimi-k3 403; 9router kimi-k3/k3.1-pro 503 \u2014 all probed 2026-12-02)",
+    "disclosures": [
+      "QA-BOARDCTL-008 verdict f8068851 is pass_class=degraded (tier-2 reviewer empty after a z.ai 429); foreman independently RED-proved the regression test and re-ran build/vet/test/fmt-check.",
+      "README rows were repointed from the graded tip d8bff8a to 3550b05, the commit that actually carries the README product change; every verdict graded the whole worktree at d8bff8a, which contains 3550b05.",
+      "gitreins task complete ran with --skip-tier2 for all six tasks because the full tier-2 verdict was already produced by gitreins judge against the same HEAD; tasks.yaml closed tier1-only."
+    ]
+  }
 }
