@@ -299,9 +299,12 @@ boardctl -C ~/myproject comment DF-EX-101 --body "taking this step first" --auth
 boardctl -C ~/myproject show DF-EX-101 --events --json
                                                 # the thread as a stable array:
                                                 # [{event_id, ts, author, body,
-                                                #  in_reply_to}], event-id order
-                                                # (bare `show <id> --json` is the
-                                                # single task-row object)
+                                                #  in_reply_to}], event-id order;
+                                                # [] and exit 0 when the row has
+                                                # no comments. Bare
+                                                # `show <id> --json` (no
+                                                # --events) is the single
+                                                # task-row object.
 # ready withholds a parent whose open children are ready ("children first" —
 # the parent prints in a WITHHELD (open children ready) line until they close;
 # `next` never picks a withheld parent).

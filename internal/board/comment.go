@@ -77,10 +77,11 @@ type commentEventDetail struct {
 	InReplyTo *int64 `json:"in_reply_to,omitempty"`
 }
 
-// CommentEntry is one parsed comment event — the thread unit `show` renders
-// and `show --json` emits (stable: ordered by event id, replies under their
-// ancestors). Depth is the render indent level (0 = top-level); it is not
-// part of the JSON shape.
+// CommentEntry is one parsed comment event — the thread unit `show --events`
+// renders and `show --events --json` emits as a stable array (ordered by
+// event id, replies under their ancestors). Bare `show --json` (no --events)
+// is the single task-row object, never this thread. Depth is the render
+// indent level (0 = top-level); it is not part of the JSON shape.
 type CommentEntry struct {
 	EventID   int64  `json:"event_id"`
 	TS        string `json:"ts"`

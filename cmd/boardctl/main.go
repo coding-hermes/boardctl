@@ -711,16 +711,20 @@ func cmdShow(dir string, args []string) error {
 	fs := newFlagSet("show")
 	args = reorderArgs(args, valueFlags("C"))
 	withEvents := fs.Bool("events", false, "also print events for the task")
-	// QA-BOARDCTL-024: --json is the machine-readable form of the command's
-	// primary output: exactly ONE task-row JSON object (top-level "id"), never
-	// the comment thread. A thread-only array made an existing row read as [].
-	asJSON := fs.Bool("json", false, "emit exactly one JSON object: the task row (top-level \"id\")")
+	// QA-BOARDCTL-024: BOTH --json shapes are contracted and distinct.
+	// Bare --json is the machine-readable form of the command's primary
+	// output: exactly ONE task-row object (top-level "id"), never the comment
+	// thread (a thread-only array made an existing row read as []). --json
+	// WITH --events keeps the BT-099 thread contract: the comment thread as
+	// a stable array, event-id order, [] when the row has no comments.
+	asJSON := fs.Bool("json", false, "emit JSON: the task row alone, or the comment thread array with --events")
 	skipBad := useSkipBad(fs)
 	var cdir string
 	addCFlag(fs, &cdir)
 	fs.Usage = func() {
 		_, _ = fmt.Fprintf(fs.Output(), "boardctl show <id> [--events] [--json] [--skip-bad-lines] [-C dir]\n")
-		_, _ = fmt.Fprintf(fs.Output(), "  --json shape: one JSON object — the task row itself (top-level \"id\"; no thread, rollup, or event lines)\n")
+		_, _ = fmt.Fprintf(fs.Output(), "  --json shape (alone): one JSON object — the task row itself (top-level \"id\"; no thread, rollup, or event lines)\n")
+		_, _ = fmt.Fprintf(fs.Output(), "  --events --json shape: the comment thread as one JSON array — [{event_id, ts, author, body, in_reply_to}], event-id order, [] when the row has no comments\n")
 	}
 	if err := parseFlags(fs, args); err != nil {
 		return err
@@ -743,6 +747,25 @@ func cmdShow(dir string, args []string) error {
 	}
 	if row == nil {
 		return fmt.Errorf("task %q not found (searched tasks.jsonl and fixtures.jsonl)", id)
+	}
+	if *asJSON && *withEvents {
+		// BT-099 thread contract, restored under --events: the comment thread
+		// as ONE stable JSON array ({event_id, ts, author, body, in_reply_to},
+		// event-id order). A comment-free row emits [] and still exits 0.
+		thread, err := showCommentThread(b, id)
+		if err != nil {
+			return err
+		}
+		if thread == nil {
+			thread = []commentEntry{}
+		}
+		enc := json.NewEncoder(os.Stdout)
+		enc.SetEscapeHTML(false)
+		enc.SetIndent("", "  ")
+		if err := enc.Encode(thread); err != nil {
+			return err
+		}
+		return exitError(reportSkipped(b))
 	}
 	if *asJSON {
 		// Pin the shape: ONE JSON object — the task row exactly as plain show

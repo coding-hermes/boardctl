@@ -103,8 +103,11 @@ COMMENTS (2)
 ```
 
 Ordered by event id; `in_reply_to` indents one level under its parent comment
-(deeper chains still indent under their ancestor). `--json` on show emits the
-thread as a stable array: `{event_id, ts, author, body, in_reply_to}`.
+(deeper chains still indent under their ancestor). `--events --json` on show
+emits the thread as a stable array: `[{event_id, ts, author, body,
+in_reply_to}]`, event-id order (`[]` and exit 0 when the row has no comments).
+Bare `--json` without `--events` emits the single task-row object instead —
+the thread array is only ever the `--events` shape.
 
 ## 4. Parent/child rules and refusals
 
