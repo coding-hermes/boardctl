@@ -7,6 +7,30 @@ boards — the single canonical board store (`tasks.jsonl` + `events.jsonl` +
 `boardctl` reads and writes the JSONL files **directly**. No DuckDB, no parquet,
 no cache files, no parity probes. What git tracks is what you get.
 
+## Contents
+
+- [Contents](#contents)
+- [Install](#install)
+- [Usage](#usage)
+- [Typed ticket types](#typed-ticket-types)
+- [Board-lint pre-commit hook (BT-054)](#board-lint-pre-commit-hook-bt-054)
+- [Git-hook intake to crier (BOARDCTL-HOOK-001)](#git-hook-intake-to-crier-boardctl-hook-001)
+- [Start a board](#start-a-board)
+- [Event type vocabulary (DOC-27)](#event-type-vocabulary-doc-27)
+- [Status vocabulary and read aliases (BT-025)](#status-vocabulary-and-read-aliases-bt-025)
+- [normalize-board — drifted row SHAPES, board-wide (DF-BOARDCTL-36)](#normalize-board--drifted-row-shapes-board-wide-df-boardctl-36)
+- [Title-priority cross-check (BT-060)](#title-priority-cross-check-bt-060)
+- [Paperwork-lane priority default (BT-071)](#paperwork-lane-priority-default-bt-071)
+- [Task id format](#task-id-format)
+- [Finding fingerprints (SG-126)](#finding-fingerprints-sg-126)
+- [Worktree, branch and session fields](#worktree-branch-and-session-fields)
+- [Acceptance criteria (DF-BOARDCTL-50)](#acceptance-criteria-df-boardctl-50)
+- [Board topology](#board-topology)
+- [Repository layout](#repository-layout)
+- [Why no database](#why-no-database)
+- [Development](#development)
+- [License](#license)
+
 ## Install
 
 The zero-dependency path: grab a static binary from
@@ -315,6 +339,12 @@ boardctl -C ~/myproject show DF-EX-101 --events --json
 # different content are SKIPPED — --renumber appends them under the next
 # free fleet-style id instead (same prefix, same digit width). The plan
 # (including every renumber) is built before any byte is written.
+# The export is BOARD-SCOPED: import refuses a report rendered from a board
+# whose identity differs from the target — exit 1, nothing written, e.g.
+#   boardctl: board mismatch: export is for board "proj"; target board is
+#   "bctl-rt" (-C <target board dir>)
+# (the trailing -C names the resolved target board dir). Copying rows between
+# DIFFERENT boards is not supported; same-board recovery only.
 boardctl -C ~/myproject import export.json --dry-run --renumber   # preview
 boardctl -C ~/myproject import export.json --renumber             # apply
 ```
@@ -377,7 +407,11 @@ mkdir -p ~/myproduct/.coding-hermes/links
 ln -s ~/services/auth/.coding-hermes   ~/myproduct/.coding-hermes/links/auth
 ln -s ~/services/billing/.coding-hermes ~/myproduct/.coding-hermes/links/billing
 
-# census (default): one line per board with per-repo task counts
+# census (default): one line per board with per-repo task counts. The count is
+# the RAW tasks.jsonl row count — it includes each board's fixture rows from
+# fixtures.jsonl (see the fixture rule under Usage), while --list and --stats
+# below exclude them; the umbrella surface has no --all to opt fixtures into
+# the task table, so census count minus stats total is the fixture delta.
 boardctl -C ~/myproduct umbrella
 
 # unified task list with the REPO column; ids are repo-qualified (<repo>/<id>)
@@ -727,9 +761,11 @@ run evidence remains under `.gitreins/history/`.
 - `--json <path>` — ALSO write the raw `board-report/v1` payload as JSON to
   `<path>`; that file is the exact format `boardctl import` consumes, so
   `render --json` + `import` round-trips a report into the SAME board
-  (same-board recovery of its rows). Import verifies the target's identity:
-  a report rendered from board A refuses any other target (exit 1, nothing
-  written — "board mismatch: export is for board A; target board is B").
+  (same-board recovery of its rows). The export is board-scoped: import
+  verifies the target's identity and refuses any other board — exit 1,
+  nothing written — as
+  `boardctl: board mismatch: export is for board "<export-board>"; target
+  board is "<target-board>" (-C <target board dir>)`.
   Copying rows between DIFFERENT boards is not supported.
 - `--skip-bad-lines` — degrade with evidence: keep every line that parses,
   report unparseable lines on stderr, exit 1 when anything was skipped.
@@ -1586,6 +1622,30 @@ boardctl -C ~/myproject create --id QA-X-9 --title "…" --evidence-run-id qa-1 
 boardctl -C ~/myproject update QA-X-3 --status complete --evidence-run-id qa-2 # REQUIRED for completions (TR-251)
 ```
 
+The remedy for a board that predates the gate is
+`boardctl evidence baseline --record`. It writes the board's CURRENT
+completion debt to `<board dir>/evidence-baseline.json` — one entry per
+complete row whose `commit_hash` cannot prove a product change (missing,
+unresolvable, or a commit touching only bookkeeping paths such as
+`.coding-hermes/`, `.gitreins/`, `prompts/`) — and switches the board to
+FAIL-on-new-debt mode. From then on a completion that would ADD an entry is
+REFUSED (exit 1, nothing written) unless it names a real product commit,
+binds an evidence run, or the write deliberately passes `--record-debt`
+(which appends the id to the baseline and prints the same WARN). Run it once,
+when a board with history adopts the gate, so today's debt is frozen by
+row id; the census is re-read atomically and it refuses to rewrite a foreign
+`evidence-baseline.json` (e.g. the board-evidence-audit reader schema).
+
+```bash
+boardctl -C ~/myproject evidence baseline --record
+# completion evidence baseline recorded: <N> debt entries
+```
+
+`verified_complete_share` above stays a separate census: it measures complete
+rows that carry an evidence RUN, not rows whose commit proves a product
+change. A pre-baseline completion of unproven debt still succeeds — it prints
+the WARN and is recorded; after the baseline the same write is refused.
+
 The completion itself is audited in the event trail (BT-105): `update --status
 complete --evidence-run-id <run>` appends a `task_completed` event whose detail
 carries the bound run id — `{"status":"complete","evidence_run_id":"<run>"}` —
@@ -2394,13 +2454,15 @@ release, which is exactly what this procedure prevents. The tag-push CI path is
 the primary cut:
 
 1. Move every README release surface to the new tag — the
-   `Current release: **vX.Y.Z**` line and every `/releases/download/<tag>/`
-   install URL — then run `make version-check VERSION_TAG=<new tag>`, which
+   `Current release: **vX.Y.Z**` line and every `/releases/download/vX.Y.Z/`
+   install URL — then run `make version-check VERSION_TAG=vX.Y.Z`, which
    FAILS naming the drifted value until every surface names that tag (CI
-   runs the identical check on every push and PR). The gate checks
-   agreement, not currency: without `VERSION_TAG` a README that consistently
-   names the previous release passes, so pin the tag you are about to cut.
-   Commit and push `main`.
+   runs the identical check on every push and PR). `vX.Y.Z` in this procedure
+   is the version token: substitute the release version you are cutting for
+   it everywhere (concretely, the one you are about to tag in step 2). The
+   gate checks agreement, not currency: without `VERSION_TAG` a README that
+   consistently names the previous release passes, so pin the tag you are
+   about to cut. Commit and push `main`.
 2. Tag the release commit and push the tag:
    `git tag vX.Y.Z && git push origin vX.Y.Z` — substitute the tag you are
    cutting; v0.7.0 is the current release, so re-tagging it is exactly the
