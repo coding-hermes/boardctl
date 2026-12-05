@@ -1,0 +1,26 @@
+{
+  "scheduler_tick_id": "boardctl-foreman-2026-12-05-15-51-11",
+  "project": "boardctl",
+  "workdir": "/home/kara/coding-hermes-boardctl",
+  "wave_size": 1,
+  "wave_budget": 12,
+  "composition_rule": "serial: exactly 1 undeferred ready row on the board (BT-107); all other pending rows deferred=true",
+  "workers": [
+    {
+      "task_id": "BT-107",
+      "title": "Cut v0.8.0 release (README pin, CHANGELOG, clean-clone cut, published assets, behavior probe)",
+      "mode": "serial-shared-workdir",
+      "worktree": "/home/kara/coding-hermes-boardctl",
+      "branch": "main",
+      "base": "aadb92bde86a7c003240918311614f0a31621c8f",
+      "worker_model": "morph-kimik31",
+      "worker_provider": "morph",
+      "worker_model_served": "hf:zai-org/GLM-5.3-Flash @ synthetic (https://api.synthetic.new/v1/) — morph api.morphllm.com APIConnectionError persisted through 19 retries (agent.log 10:58-11:00Z); sanctioned unavailable-seat fallback, disclosed per coding-hermes-foreman-boardctl reroute precedent",
+      "worker_session_id": "local-5ab0c493d92b1ae99898d90367a366415a13e568c2caec76bc4e0975b77073c2",
+      "gitreins_task": "BT-107",
+      "brief": "/home/kara/.hermes/cache/scratch/boardctl-foreman-2026-12-05-15-51-11/brief-BT-107.md",
+      "log": "/home/kara/.hermes/cache/scratch/boardctl-foreman-2026-12-05-15-51-11/worker-BT-107.log"
+    }
+  ],
+  "created_at_utc": "2026-12-05T16:00:00Z"
+}
