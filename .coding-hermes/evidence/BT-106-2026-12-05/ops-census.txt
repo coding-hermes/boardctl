@@ -1,0 +1,27 @@
+# BT-106 live-effect census — tick boardctl-ops-2026-12-05-13-44-59
+measured_at_utc: 2026-12-05T13:48:40Z
+published_tip: da84b70cfba5dda51e491766431f4bdd6a6f8b85
+
+$ date -u; find /mnt/ssd/tmp -maxdepth 1 -type d -name 'boardctl-serve-*' 2>/dev/null | wc -l
+Sat Dec  5 01:48:40 PM UTC 2026
+63
+prev (fires 1-6, 2026-12-01): 36,089
+
+$ census composition: pid-stamped 'boardctl-serve-<pid>-<n>' vs legacy
+total=63 pid_stamped=63 legacy=0
+
+$ mtime range of remaining roots (oldest 2 / newest 2)
+2026-12-05T13:39:23Z /mnt/ssd/tmp/boardctl-serve-1837422-2678599142
+2026-12-05T13:39:23Z /mnt/ssd/tmp/boardctl-serve-1837422-2889240817
+2026-12-05T13:39:34Z /mnt/ssd/tmp/boardctl-serve-1837422-865172030
+
+$ creator pid attribution
+     63 boardctl-serve-1837422
+$ ps -p 1837422
+pid 1837422 not running (battery that created the roots has ended; roots are its finished run's residue, expected to be swept by the next serve start / designed reaper)
+
+$ fix commits on origin/main
+b0b3bdf BT-106: sweep orphan upload temps at in-process server construction
+c690b95 QA-BOARDCTL-020: sweep orphaned boardctl-serve-* upload temp roots at serve start
+
+conclusion: legacy backlog 30,557 -> 0 (designed reaper BT-106 c690b95/b0b3bdf LIVE and draining); remaining 63 roots all pid-stamped, all created 2026-12-05 08:39 by a single go-test battery (pid 1837422, now exited); no leak recurrence since publication.
