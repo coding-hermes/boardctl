@@ -1,5 +1,36 @@
 # Changelog
 
+## v0.8.0 — 2026-12-05
+
+This release carries the five user-facing changes that landed after v0.7.0,
+so the published asset now matches what the README documents as
+first-class. The cited short SHAs are the individual change commits.
+
+### Features
+
+- `show <id> --json` emits the full task-row object (`dc33cfe`): the bare
+  `--json` arm returns exactly ONE task-row JSON object (top-level "id"),
+  not a bare array.
+- `show <id> --events --json` restores the BT-099 thread array (`3f903a9`):
+  the comment thread as ONE stable JSON array
+  [{event_id, ts, author, body, in_reply_to}], event-id order; a row with
+  no comments emits `[]` and exits 0. Text surfaces unchanged.
+
+### Fixes
+
+- serve: `/api/boards` and `/api/board/{slug}` now agree on one snapshot
+  (QA-BOARDCTL-008) (`d8bff8a`): the list endpoint answers from the same
+  frozen startup snapshot as the detail endpoint and the /ui island — a
+  row created while serve runs appears only after refresh = re-upload or
+  restart, exactly as the README documents.
+- serve: neutralized and degenerate folder-upload parts are reported
+  (QA-BOARDCTL-025) (`8591d94`): rewritten or rejected upload parts are
+  carried into the report instead of vanishing silently.
+- serve: neutralized zip entries surface in the upload report (`943504a`):
+  `../` entries safeJoin neutralizes into the extraction root now produce
+  a report-level upload_notice naming the entry, instead of a clean
+  report with a stderr-only warning.
+
 ## v0.7.0 — 2026-12-01
 
 This release contains 124 commits since v0.6.0 (114 non-merge, 13 material +
