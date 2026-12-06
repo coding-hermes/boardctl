@@ -1967,7 +1967,11 @@ func (b *Board) updateTaskLocked(id string, spec UpdateSpec, duplicate *bool) ([
 // fieldChange describes one canonicalization NormalizeTask applied (or found
 // unnecessary) to a field: the raw on-disk spelling and the canonical form.
 // KeyRename marks a KEY-spelling repair (BT-056) rather than a value repair:
-// Old/New are then the offending and canonical KEY names.
+// Old/New are then the offending and canonical KEY names. A KeyRename change
+// whose Field is "key-drop" (BT-111) reports that the legacy alias key was
+// DROPPED outright (the --drop-conflicting-alias policy): the canonical key
+// was already present and kept its own value, so the legacy value named in
+// Old was discarded, not moved.
 type fieldChange struct {
 	Field     string
 	Old       string
@@ -1999,12 +2003,32 @@ type fieldChange struct {
 // updated_at — normalize is a pure spelling repair of values already on the
 // board, not a state transition.
 func (b *Board) NormalizeTask(id string, force bool) ([]fieldChange, error) {
+	return b.normalizeTaskWithPolicy(id, force, false)
+}
+
+// NormalizeTaskDropConflictingAlias (BT-111) is NormalizeTask with the
+// dual-key policy armed. Everything in the base contract holds — the only
+// difference is the fate of a row carrying BOTH a legacy alias key (e.g.
+// `acceptance`) and its canonical key (`acceptance_criteria`): where the
+// base path refuses ("key already present", two values, one slot), this
+// path resolves the clash by DROPPING the legacy alias key — the canonical
+// key keeps its value and position, and the change is reported as a
+// `key-drop` field change. Dropping discards a value, so it must be asked
+// for by name (a separate method, and the CLI gates it behind
+// `update --normalize --drop-conflicting-alias`); it is never a default.
+func (b *Board) NormalizeTaskDropConflictingAlias(id string, force bool) ([]fieldChange, error) {
+	return b.normalizeTaskWithPolicy(id, force, true)
+}
+
+// normalizeTaskWithPolicy is the shared NormalizeTask body; the write guard
+// (BT-050) wraps every policy.
+func (b *Board) normalizeTaskWithPolicy(id string, force, dropConflictingAlias bool) ([]fieldChange, error) {
 	// BT-050: same read-modify-write shape as UpdateTask — the whole
 	// classify-then-rewrite window runs under the write guard.
 	var pending []fieldChange
 	var normErr error
 	lockErr := b.withWriteLock(b.tasksPath, func() error {
-		pending, normErr = b.normalizeTaskLocked(id, force)
+		pending, normErr = b.normalizeTaskLocked(id, force, dropConflictingAlias)
 		return nil // err rides normErr; the guard must drop regardless
 	})
 	if lockErr != nil {
@@ -2014,7 +2038,7 @@ func (b *Board) NormalizeTask(id string, force bool) ([]fieldChange, error) {
 }
 
 // normalizeTaskLocked is NormalizeTask's body, running under the write guard.
-func (b *Board) normalizeTaskLocked(id string, force bool) ([]fieldChange, error) {
+func (b *Board) normalizeTaskLocked(id string, force, dropConflictingAlias bool) ([]fieldChange, error) {
 	lines, err := ReadJSONLLines(b.tasksPath)
 	if err != nil {
 		return nil, err
@@ -2106,16 +2130,34 @@ func (b *Board) normalizeTaskLocked(id string, force bool) ([]fieldChange, error
 	// Pass 3 — apply the classified rewrites. The change list comes from the
 	// classification pass, so only fields whose spelling actually changes
 	// are reported and rewritten.
+	applied := make([]fieldChange, 0, len(pending))
 	for _, ch := range pending {
 		if ch.KeyRename {
 			if err := target.RenameKey(ch.Old, ch.New); err != nil {
-				return nil, fmt.Errorf("cannot normalize: %v", err)
+				if !target.Has(ch.New) {
+					// Not the dual-key clash (a duplicated or malformed row)
+					// — refuse exactly as before, nothing written.
+					return nil, fmt.Errorf("cannot normalize: %v", err)
+				}
+				// BT-111 dual-key dead-end: the canonical key is already on
+				// the row, so the rename would destroy one of two values.
+				if !dropConflictingAlias {
+					return nil, fmt.Errorf("cannot normalize: %v — remedy: boardctl update %s --normalize --drop-conflicting-alias (drops the legacy %q key; %q keeps its value and position)", err, id, ch.Old, ch.New)
+				}
+				// Explicit drop policy: discard the legacy alias key; the
+				// canonical key keeps its value and position.
+				if derr := target.DropKey(ch.Old); derr != nil {
+					return nil, fmt.Errorf("cannot normalize: %v", derr)
+				}
+				ch.Field = "key-drop" // report honestly: the legacy value was discarded, not moved
 			}
+			applied = append(applied, ch)
 			continue
 		}
 		if err := target.SetGoValue(ch.Field, ch.New, style); err != nil {
 			return nil, err
 		}
+		applied = append(applied, ch)
 	}
 
 	newLines := make([][]byte, len(lines))
@@ -2131,7 +2173,7 @@ func (b *Board) normalizeTaskLocked(id string, force bool) ([]fieldChange, error
 	if err := atomicRewrite(b.tasksPath, TerminateLines(newLines)); err != nil {
 		return nil, err
 	}
-	return pending, nil
+	return applied, nil
 }
 
 // SetResultValue writes ONE canonical result value (guard_result or

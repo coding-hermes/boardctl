@@ -406,6 +406,12 @@ func (b *Board) validateTasks(rep *Report) {
 			fix := ""
 			if fixableByAlias(row, unknown) {
 				fix = " — fixable with 'boardctl update " + id + " --normalize'"
+			} else if fixableWithDrop(row, unknown) {
+				// BT-111: the dual-key dead-end — plain --normalize refuses
+				// this row (alias beside its canonical key), so the warn
+				// must name the remedy that actually works instead of none.
+				fix = " — fixable with 'boardctl update " + id + " --normalize --drop-conflicting-alias'" +
+					" (drops the legacy alias key; the canonical key's value survives)"
 			}
 			rep.Add("warn", "tasks.jsonl line %d (%s): key(s) {%s} outside the declared canon%s",
 				idx+1, who, strings.Join(unknown, ", "), fix)

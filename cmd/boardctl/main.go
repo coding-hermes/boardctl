@@ -69,7 +69,7 @@ commands:
           (repeatable; each merges one element into its pull_requests/
           branches/worktrees dimension — existing elements, the other
           dimensions, and the singular worktree/branch fields survive)
-          [--evidence-run-id RUN] [--evidence-fingerprint FP] [--evidence-artifact PATH]... [--deferred true|false] [--defer-reason R] [--defer-review-by DATE] [--normalize] [--force]
+          [--evidence-run-id RUN] [--evidence-fingerprint FP] [--evidence-artifact PATH]... [--deferred true|false] [--defer-reason R] [--defer-review-by DATE] [--normalize] [--drop-conflicting-alias] [--force]
           [--initiative SLUG | --clear-initiative] [--initiative-ref REPO:PATH#ANCHOR]... [--clear-initiative-refs] [--parent PARENT-ID] [--expected-files f,g] [--verify-steps STEP]...
           (--initiative scopes the row into a programme and prints/rolls up under
           'initiatives'; --clear-initiative REMOVES the key, leaving no empty
@@ -1204,6 +1204,12 @@ func cmdUpdate(dir string, args []string) error {
 	// to their canonical forms (read-alias fix path). Takes no value, so it
 	// must NOT join the reorderArgs valueFlags list.
 	normalize := fs.Bool("normalize", false, "rewrite status/guard_result/ci_result to canonical forms (read-alias fix path)")
+	// BT-111: bool flag, meaningful ONLY with --normalize — resolves the
+	// dual-key dead-end (a legacy alias key beside its already-present
+	// canonical key, e.g. acceptance + acceptance_criteria) by DROPPING the
+	// legacy alias key; the canonical key keeps its value and position.
+	// Takes no value, so it must NOT join the reorderArgs valueFlags list.
+	dropConflictingAlias := fs.Bool("drop-conflicting-alias", false, "with --normalize: drop the legacy alias key on a dual-key row (the canonical key keeps its value and position)")
 	force := fs.Bool("force", false, "allow updating rows whose id violates the fleet id format")
 	var cdir string
 	addCFlag(fs, &cdir)
@@ -1217,11 +1223,17 @@ func cmdUpdate(dir string, args []string) error {
 		_, _ = fmt.Fprintf(fs.Output(), "          [--worktree PATH] [--branch NAME]\n")
 		_, _ = fmt.Fprintf(fs.Output(), "          [--pull-request PR]... [--assoc-branch B]... [--assoc-worktree PATH]... (repeatable; each MERGES one element into its dimension — pull_requests/branches/worktrees — never overwriting existing elements or the other dimensions)\n")
 		_, _ = fmt.Fprintf(fs.Output(), "          [--parent PARENT-ID] [--expected-files FILES] [--verify-steps STEP]...  (--parent \"\" removes the link; --expected-files/--verify-steps REPLACE their detail.metadata arrays, BT-099)\n")
-		_, _ = fmt.Fprintf(fs.Output(), "          [--session ID]... [--evidence-run-id RUN] [--evidence-fingerprint FP] [--evidence-artifact PATH]... [--normalize] [--force] [flags] [-C dir]\n")
+		_, _ = fmt.Fprintf(fs.Output(), "          [--session ID]... [--evidence-run-id RUN] [--evidence-fingerprint FP] [--evidence-artifact PATH]... [--normalize] [--drop-conflicting-alias] [--force] [flags] [-C dir]\n")
 		_, _ = fmt.Fprintf(fs.Output(), "\n          --acceptance-criteria is free text and may span lines (embedded\n")
 		_, _ = fmt.Fprintf(fs.Output(), "          newlines are JSON-escaped into the one physical row line). It\n")
 		_, _ = fmt.Fprintf(fs.Output(), "          replaces the row's criteria, so a foreman can dispatch the row;\n")
 		_, _ = fmt.Fprintf(fs.Output(), "          an omitted flag leaves the key untouched (never an empty one).\n")
+		_, _ = fmt.Fprintf(fs.Output(), "\n          --drop-conflicting-alias (BT-111) requires --normalize: when a row\n")
+		_, _ = fmt.Fprintf(fs.Output(), "          carries BOTH a legacy alias key (e.g. \"acceptance\") and its\n")
+		_, _ = fmt.Fprintf(fs.Output(), "          canonical key (\"acceptance_criteria\"), plain --normalize refuses\n")
+		_, _ = fmt.Fprintf(fs.Output(), "          (two values, one slot); this flag resolves the clash by DROPPING\n")
+		_, _ = fmt.Fprintf(fs.Output(), "          the legacy alias key — the canonical key keeps its value and\n")
+		_, _ = fmt.Fprintf(fs.Output(), "          position. Alone or with any change flag it is a usage error.\n")
 	}
 	if err := parseFlags(fs, args); err != nil {
 		return err
@@ -1243,13 +1255,28 @@ func cmdUpdate(dir string, args []string) error {
 	// order-dependent. Any other change flag alongside it is a usage error;
 	// --normalize alone satisfies the change-flag gate and needs no --force
 	// beyond the fleet-id escape hatch.
+	// BT-111: --drop-conflicting-alias is a normalize POLICY, not a change
+	// of its own — without --normalize it is a usage error, and the
+	// change-flag gate below covers it too (it changes how a normalize
+	// resolves a dual-key row, never what the command is allowed to touch).
+	if *dropConflictingAlias && !*normalize {
+		return fmt.Errorf("--drop-conflicting-alias requires --normalize (it only decides how normalize resolves a row carrying both a legacy alias key and its canonical key)")
+	}
 	if *normalize {
 		for _, f := range []string{"title", "status", "worker-status", "commit-hash", "repoint-commit", "guard", "ci", "summary", "note", "blocked-reason", "completed-at", "deferred", "defer-reason", "defer-review-by", "acceptance-criteria", "worktree", "branch", "session", "priority", "evidence-run-id", "parent", "expected-files", "verify-steps"} {
 			if fs.Lookup(f).Value.String() != "" {
 				return fmt.Errorf("--normalize cannot be combined with --%s (it already canonicalizes status/guard_result/ci_result)", f)
 			}
 		}
-		changes, err := b.NormalizeTask(fs.Arg(0), *force)
+		// BT-111: the drop policy is a named entry point, not a silent
+		// default — the flag selects the method that resolves a dual-key
+		// clash by discarding the legacy alias key. Exactly one normalize
+		// runs, so the rewrite stays atomic and the report complete.
+		normalizeFn := b.NormalizeTask
+		if *dropConflictingAlias {
+			normalizeFn = b.NormalizeTaskDropConflictingAlias
+		}
+		changes, err := normalizeFn(fs.Arg(0), *force)
 		if err != nil {
 			return err
 		}

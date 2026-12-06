@@ -171,15 +171,48 @@ func TestAliasWithPresentTargetIsNotAdvertisedAsFixable(t *testing.T) {
 	if rep.Keys.Fixable != 1 {
 		t.Fatalf("expected exactly 1 fixable row (the one with no priority key), got %d", rep.Keys.Fixable)
 	}
-	if got := findWarn(rep, "NULLPRI-1"); strings.Contains(got, "--normalize") {
-		t.Fatalf("a row whose canonical key is already present must NOT advertise --normalize: %q", got)
+	// BT-111: the NULLPRI-1 row (pri beside priority:null) is exactly the
+	// dual-key dead-end — it used to be advertised NOTHING ("0 fixable" with
+	// no remedy); now it is advertised the truthful drop remedy, while the
+	// plain --normalize (which still refuses it) is advertised to NOBODY.
+	if got := findWarn(rep, "NULLPRI-1"); !strings.Contains(got, "--drop-conflicting-alias") {
+		t.Fatalf("a dual-key row must be advertised the drop remedy: %q", got)
 	}
-	if got := findWarn(rep, "CLEANPRI-1"); !strings.Contains(got, "--normalize") {
-		t.Fatalf("a repairable alias row SHOULD advertise --normalize: %q", got)
+	if got := findWarn(rep, "NULLPRI-1"); strings.Contains(got, " --normalize'") {
+		t.Fatalf("plain --normalize (which refuses this row) must NOT be advertised: %q", got)
 	}
-	// and the repair genuinely refuses rather than half-applying
+	if got := findWarn(rep, "CLEANPRI-1"); !strings.Contains(got, " --normalize'") {
+		t.Fatalf("a repairable alias row SHOULD advertise plain --normalize: %q", got)
+	}
+	// and the plain repair genuinely refuses rather than half-applying
 	if _, err := b.NormalizeTask("NULLPRI-1", false); err == nil {
 		t.Fatalf("NormalizeTask must refuse to rename over an existing canonical key")
+	}
+	// BT-111: with the explicit policy the same row resolves — the legacy
+	// `pri` key is dropped, the canonical `priority` key (null) survives.
+	if _, err := b.NormalizeTaskDropConflictingAlias("NULLPRI-1", false); err != nil {
+		t.Fatalf("the drop policy must resolve the dual-key row: %v", err)
+	}
+	lines := strings.Split(strings.TrimRight(string(mustReadBT111(t, b.tasksPath)), "\n"), "\n")
+	var fixed *Row
+	for _, line := range lines {
+		row, err := ParseRow([]byte(line))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if row.String("id") == "NULLPRI-1" {
+			fixed = row
+			break
+		}
+	}
+	if fixed == nil {
+		t.Fatalf("NULLPRI-1 lost from the board")
+	}
+	if fixed.Has("pri") {
+		t.Fatalf("legacy pri key must be dropped: %v", fixed.Keys)
+	}
+	if !fixed.Has("priority") {
+		t.Fatalf("canonical priority key must survive")
 	}
 }
 

@@ -318,6 +318,14 @@ type KeyDriftSummary struct {
 	Clean   int            // rows whose keys are all canon
 	Keys    map[string]int // offending key -> row count
 	Fixable int            // rows whose only drift is known aliases
+	// FixableWithDrop (BT-111) counts rows plain --normalize REFUSES but
+	// `--normalize --drop-conflicting-alias` fully resolves: every offending
+	// key is a known alias and at least one alias's canonical target is
+	// already present on the row (the dual-key dead-end). Rows plain-fixable
+	// are counted in Fixable only — they must not be advertised the stronger
+	// remedy, and rows with a non-alias key stay in neither bucket (a human
+	// still has to decide what that key is).
+	FixableWithDrop int
 }
 
 // DriftRows returns the number of rows carrying at least one unknown key.
@@ -335,6 +343,12 @@ func (s *KeyDriftSummary) AddRow(row *Row) {
 		s.Keys = map[string]int{}
 	}
 	fixable := true
+	// BT-111: a row whose drift includes a dual-key clash (an alias beside
+	// its already-present canonical key) is refused by plain --normalize but
+	// fully resolved by the --drop-conflicting-alias policy — provided EVERY
+	// offending key is a known alias; one non-alias key needs a human and
+	// stays out of both buckets.
+	dropFixable := true
 	for _, k := range unknown {
 		s.Keys[k]++
 		target, ok := CanonicalKeyFor(k)
@@ -343,12 +357,20 @@ func (s *KeyDriftSummary) AddRow(row *Row) {
 		// one slot) and the row needs an explicit update, not a rename. Both
 		// cases are excluded here so the summary never advertises a repair that
 		// will not happen.
-		if !ok || row.Has(target) {
+		if !ok {
+			fixable = false
+			dropFixable = false
+			continue
+		}
+		if row.Has(target) {
 			fixable = false
 		}
 	}
-	if fixable {
+	switch {
+	case fixable:
 		s.Fixable++
+	case dropFixable:
+		s.FixableWithDrop++
 	}
 }
 
@@ -365,6 +387,29 @@ func fixableByAlias(row *Row, unknown []string) bool {
 		}
 	}
 	return len(unknown) > 0
+}
+
+// fixableWithDrop (BT-111) reports whether `--normalize
+// --drop-conflicting-alias` fully resolves the row's key drift: every
+// offending key must be a known alias (a key with no canonical spelling
+// still needs a human decision) and at least one alias's canonical target
+// must already be present on the row — otherwise the row is either clean
+// drift-free, plain-fixable without the flag, or unfixable by any rename.
+func fixableWithDrop(row *Row, unknown []string) bool {
+	if len(unknown) == 0 || fixableByAlias(row, unknown) {
+		return false
+	}
+	clash := false
+	for _, k := range unknown {
+		target, ok := CanonicalKeyFor(k)
+		if !ok {
+			return false
+		}
+		if row.Has(target) {
+			clash = true
+		}
+	}
+	return clash
 }
 
 // RenameKey renames one key IN PLACE, preserving its position in the row so the
@@ -405,6 +450,38 @@ func (r *Row) RenameKey(oldKey, newKey string) error {
 	return nil
 }
 
+// DropKey (BT-111) removes one key from the row entirely, preserving every
+// other key's position and raw value bytes. It is the explicit dual-key
+// policy behind `update --normalize --drop-conflicting-alias`: when a row
+// carries BOTH a legacy alias and its canonical key, dropping the legacy
+// key is the decision a human would otherwise make by hand — the canonical
+// key's value is the one that survives. Refusal discipline mirrors
+// RenameKey (absent key, duplicated key, malformed row); like RenameKey it
+// never mutates on refusal.
+func (r *Row) DropKey(key string) error {
+	idx, count := -1, 0
+	for i, k := range r.Keys {
+		if k == key {
+			count++
+			if idx == -1 {
+				idx = i
+			}
+		}
+	}
+	switch {
+	case count == 0:
+		return fmt.Errorf("key %q not present on the row", key)
+	case count > 1:
+		return fmt.Errorf("key %q appears %d times on the row — refusing ambiguous drop", key, count)
+	}
+	if _, ok := r.Vals[key]; !ok {
+		return fmt.Errorf("key %q is in the row's key order but has no value — refusing to drop from a malformed row", key)
+	}
+	r.Keys = append(r.Keys[:idx], r.Keys[idx+1:]...)
+	delete(r.Vals, key)
+	return nil
+}
+
 // Summary renders the one-line key-uniformity summary validate prints: the
 // number the fleet quotes as proof of zero drift.
 func (s KeyDriftSummary) Summary() string {
@@ -421,6 +498,14 @@ func (s KeyDriftSummary) Summary() string {
 	for _, k := range keys {
 		parts = append(parts, k+"("+strconv.Itoa(s.Keys[k])+")")
 	}
-	return head + "; drift " + strconv.Itoa(s.DriftRows()) + " row(s): " + strings.Join(parts, ", ") +
+	out := head + "; drift " + strconv.Itoa(s.DriftRows()) + " row(s): " + strings.Join(parts, ", ") +
 		" — " + strconv.Itoa(s.Fixable) + " fixable by 'boardctl update <id> --normalize'"
+	// BT-111: the dual-key dead-end (alias beside its canonical key) is what
+	// plain --normalize refuses — the summary must name the exact remedy
+	// instead of leaving those rows with none.
+	if s.FixableWithDrop > 0 {
+		out += "; " + strconv.Itoa(s.FixableWithDrop) + " more by 'boardctl update <id> --normalize --drop-conflicting-alias'" +
+			" (drops the legacy alias key; the canonical key's value survives)"
+	}
+	return out
 }
