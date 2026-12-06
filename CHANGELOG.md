@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.8.1 — 2026-12-06
+
+This release carries the one user-facing fix that landed after v0.8.0, so
+the published asset now matches what the README documents as first-class.
+The cited short SHA is the individual change commit.
+
+### Fixes
+
+- create/update: `--evidence-run-id` now persists on the row (`3992b58`):
+  `create --evidence-run-id X` and `update --evidence-run-id Y` write the
+  top-level `evidence_run_id` key on the task row instead of landing the run
+  id only inside `detail.evidence[]` — the machine-resolvable binding that
+  evidence-bound completions (TR-251 style) read from the row.
+
 ## v0.8.0 — 2026-12-05
 
 This release carries the five user-facing changes that landed after v0.7.0,
