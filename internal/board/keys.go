@@ -116,6 +116,8 @@ var sanctionedExtras = []string{
 	"judge",
 	"worker",
 	"evidence",
+	// The latest run bound by create or update; detail.evidence retains history.
+	"evidence_run_id",
 	// SCHED-GAP-1572 census (2026-10-07, crier board 550 rows; each concept
 	// written by more than one family):
 	//   - repo: the GitHub "owner/name" slug a CI/integration row targets

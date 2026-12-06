@@ -223,9 +223,8 @@ func TestUpdateWritesWorktreeBranchSessionsBytePreserving(t *testing.T) {
 		t.Fatalf("existing field bytes/order changed: %s", lines[0])
 	}
 	keys := row.Keys
-	// TR-251: the completion's evidence envelope (detail) rides after the
-	// three appended keys — the append-at-end rule still holds for them.
-	if n := len(keys); n < 4 || keys[n-4] != "worktree" || keys[n-3] != "branch" || keys[n-2] != "sessions" || keys[n-1] != "detail" {
+	// The completion appends both its latest run id and detail envelope.
+	if n := len(keys); n < 5 || keys[n-5] != "worktree" || keys[n-4] != "branch" || keys[n-3] != "sessions" || keys[n-2] != "evidence_run_id" || keys[n-1] != "detail" {
 		t.Fatalf("new keys must be appended at the end of the row, got key order %v", keys)
 	}
 }

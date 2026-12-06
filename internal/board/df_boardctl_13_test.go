@@ -226,6 +226,9 @@ func TestUpdateEvidenceRunIDRecordsDetail(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if got := row.String("evidence_run_id"); got != run {
+		t.Fatalf("evidence_run_id = %q, want %q", got, run)
+	}
 	var detail map[string]json.RawMessage
 	if err := json.Unmarshal(row.Get("detail"), &detail); err != nil {
 		t.Fatalf("detail is not a JSON object: %v (%s)", err, row.Get("detail"))

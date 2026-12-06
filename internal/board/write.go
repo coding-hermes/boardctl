@@ -653,6 +653,10 @@ func (b *Board) createLocked(spec TaskRowSpec) (string, error) {
 			if !IsSanctionedTaskKey(k) {
 				continue
 			}
+			// Do not mirror an evidence binding onto an unrelated row.
+			if k == "evidence_run_id" && spec.EvidenceRunID == "" {
+				continue
+			}
 			// BT-076: the deferred flag is NEVER neutral-mirrored — a null
 			// placeholder would create the key on rows the flag was omitted
 			// for, and "rows without the key are not deferred" is the
@@ -755,6 +759,9 @@ func (b *Board) createLocked(spec TaskRowSpec) (string, error) {
 		"status":     status,
 		"priority":   spec.Priority,
 		"complexity": complexity,
+	}
+	if spec.EvidenceRunID != "" {
+		overrides["evidence_run_id"] = spec.EvidenceRunID
 	}
 	if spec.HasDependsOn {
 		overrides["depends_on"] = spec.DependsOn
@@ -877,7 +884,7 @@ func (b *Board) createLocked(spec TaskRowSpec) (string, error) {
 		}
 	}
 	// Keys the user asked for but the mirrored schema lacks: append at end.
-	for _, k := range []string{"depends_on", "capability_tags", "reasoning", "type", "worktree", "branch", "sessions", "deferred", "defer_reason", "defer_review_by", "initiative", InitiativeRefsKey, "acceptance_criteria", "deliver", "deliver_mode", parentKey} {
+	for _, k := range []string{"depends_on", "capability_tags", "reasoning", "type", "worktree", "branch", "sessions", "deferred", "defer_reason", "defer_review_by", "initiative", InitiativeRefsKey, "acceptance_criteria", "deliver", "deliver_mode", parentKey, "evidence_run_id"} {
 		if v, ok := overrides[k]; ok && !row.Has(k) {
 			if err := set(k, v); err != nil {
 				return "", err
@@ -1845,6 +1852,11 @@ func (b *Board) updateTaskLocked(id string, spec UpdateSpec, duplicate *bool) ([
 	// row's own style. Only set("detail") after the full merge succeeds, so
 	// an encode failure leaves the row (and the changed list) untouched.
 	if spec.EvidenceRunID != "" || spec.EvidenceFingerprint != "" {
+		if spec.EvidenceRunID != "" {
+			if err := set("evidence_run_id", spec.EvidenceRunID); err != nil {
+				return nil, err
+			}
+		}
 		pd := ParseFindingDetail(target.Get("detail"))
 		evidence := EvidenceEntry{RunID: spec.EvidenceRunID, TS: now, TreeFP: spec.EvidenceFingerprint, Artifacts: spec.EvidenceArtifacts}
 		if *duplicate {
