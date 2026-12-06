@@ -904,3 +904,4 @@
 {"id":901,"timestamp":"2026-12-06 12:04:31","event_type":"task_created","task_id":"BT-110","actor":"foreman","tick_number":null,"detail":"{\"id\":\"BT-110\",\"status\":\"pending\"}"}
 {"id":902,"timestamp":"2026-12-06 12:06:02","event_type":"task_completed","task_id":"BT-108","actor":"foreman","tick_number":null,"detail":"{\"status\":\"complete\",\"evidence_run_id\":\"9ddb3db1\"}"}
 {"id":903,"timestamp":"2026-12-06 12:37:57","event_type":"task_completed","task_id":"BT-110","actor":"foreman","tick_number":null,"detail":"{\"status\":\"complete\",\"evidence_run_id\":\"5da30121\"}"}
+{"id":904,"timestamp":"2026-12-06 18:05:12","event_type":"task_created","task_id":"BT-111","actor":"foreman","tick_number":null,"detail":"{\"id\":\"BT-111\",\"status\":\"pending\"}"}
