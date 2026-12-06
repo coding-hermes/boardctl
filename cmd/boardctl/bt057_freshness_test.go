@@ -65,6 +65,14 @@ func TestBT057RunWiresFreshnessBeforeDispatch(t *testing.T) {
 // tiny git repo: a foreign sha must mean SILENT skip — empty stderr, empty
 // stdout, exit 0. This exercises the whole live chain: ldflags stamp ->
 // main.buildCommit -> run() -> freshness.Check -> git probe.
+//
+// The build also stamps an explicit tag-shaped main.version (v0.0.1): the
+// stamp literal must match the strict ^v\d+\.\d+\.\d+$ shape
+// (moduleVersionRe, cmd/boardctl/main.go) so releaseVersion() wins with it
+// at its TOP precedence branch — ahead of the toolchain-embedded module
+// version. That keeps the pinned stdout assertion identical on tagged
+// HEADs (where go build embeds the vX.Y.Z tag, e.g. v0.8.1 on a clean
+// tagged checkout) and untagged ones — tag-state-independent.
 func TestBT057StaleBinaryForeignRepoSilent(t *testing.T) {
 	if testing.Short() {
 		t.Skip("builds the real binary; skipped under -short")
@@ -72,7 +80,7 @@ func TestBT057StaleBinaryForeignRepoSilent(t *testing.T) {
 	fakeOld := "0123456789abcdef0123456789abcdef01234567"
 	bin := filepath.Join(t.TempDir(), "boardctl")
 	cmd := exec.Command("go", "build", "-o", bin,
-		"-ldflags", "-X main.buildCommit="+fakeOld, "./cmd/boardctl")
+		"-ldflags", "-X main.buildCommit="+fakeOld+" -X main.version=v0.0.1", "./cmd/boardctl")
 	cmd.Dir = repoRoot(t)
 	if out, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("go build: %v\n%s", err, out)
@@ -83,7 +91,7 @@ func TestBT057StaleBinaryForeignRepoSilent(t *testing.T) {
 	if err != nil {
 		t.Fatalf("version exit: %v", err)
 	}
-	if string(out) != "boardctl version dev\n" {
+	if string(out) != "boardctl version v0.0.1\n" {
 		t.Fatalf("stdout must stay byte-identical, got %q", string(out))
 	}
 
@@ -100,7 +108,11 @@ func TestBT057StaleBinaryForeignRepoSilent(t *testing.T) {
 	}
 }
 
-// TestBT057SkipVarSilencesRealBinary: the same stamped binary, run inside
+// TestBT057SkipVarSilencesRealBinary: the same stamped binary (fake older
+// sha, plus the explicit tag-shaped version stamp v0.0.1 — see the sibling
+// test; the stamp wins releaseVersion()'s top precedence branch regardless
+// of whether HEAD sits on a vX.Y.Z tag, keeping the assertion
+// tag-state-independent), run inside
 // ITS OWN checkout (where the fake sha is foreign too, but BOARDCTL_SKIP_
 // FRESHNESS must hold even if it were stale) — the skip var keeps the gate
 // silent end to end.
@@ -111,7 +123,7 @@ func TestBT057SkipVarSilencesRealBinary(t *testing.T) {
 	fakeOld := "0123456789abcdef0123456789abcdef01234567"
 	bin := filepath.Join(t.TempDir(), "boardctl")
 	cmd := exec.Command("go", "build", "-o", bin,
-		"-ldflags", "-X main.buildCommit="+fakeOld, "./cmd/boardctl")
+		"-ldflags", "-X main.buildCommit="+fakeOld+" -X main.version=v0.0.1", "./cmd/boardctl")
 	cmd.Dir = repoRoot(t)
 	if out, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("go build: %v\n%s", err, out)
@@ -126,7 +138,7 @@ func TestBT057SkipVarSilencesRealBinary(t *testing.T) {
 	if err != nil {
 		t.Fatalf("version exit: %v", err)
 	}
-	if string(out) != "boardctl version dev\n" {
+	if string(out) != "boardctl version v0.0.1\n" {
 		t.Fatalf("stdout must stay byte-identical, got %q", string(out))
 	}
 	if errBuf.Len() != 0 {
