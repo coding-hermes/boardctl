@@ -898,3 +898,5 @@
 {"id":895,"timestamp":"2026-12-06 01:58:59","event_type":"task_completed","task_id":"DF-BOARDCTL-066","actor":"foreman","tick_number":null,"detail":"{\"status\":\"complete\",\"evidence_run_id\":\"fb7f9a96\"}"}
 {"id":896,"timestamp":"2026-12-06 07:03:25","event_type":"task_created","task_id":"SCHED-GAP-17011","actor":"foreman","tick_number":null,"detail":"{\"id\":\"SCHED-GAP-17011\",\"status\":\"pending\"}"}
 {"id":897,"timestamp":"2026-12-06 07:03:25","event_type":"task_completed","task_id":"SCHED-GAP-17011","actor":"foreman","tick_number":null,"detail":"{\"status\":\"complete\",\"evidence_run_id\":\"20883f23\"}"}
+{"id":898,"timestamp":"2026-12-06 08:24:49","event_type":"task_created","task_id":"BT-108","actor":"foreman","tick_number":null,"detail":"{\"id\":\"BT-108\",\"status\":\"pending\"}"}
+{"id":899,"timestamp":"2026-12-06 08:24:49","event_type":"task_created","task_id":"BT-109","actor":"foreman","tick_number":null,"detail":"{\"id\":\"BT-109\",\"status\":\"pending\"}"}
