@@ -36,7 +36,12 @@ defaults:
   max_input_tokens: "20M"
 evaluator:
   model: moonshotai/kimi-k3
-  max_iterations: 200
+  # DF-BOARDCTL-066 (2026-12-06): a 2-criterion evidence-file verdict hit the
+  # 200-iteration cap with criterion 1 already graded PASS (11.07M in over 200.1
+  # iterations) — the evaluator looped exploring the repo instead of reading the
+  # named evidence file. Raise to 320 so a criteria-pair verdict fits; the
+  # sharper file-local criteria are the primary fix, this is headroom.
+  max_iterations: 320
   max_time: "30m"
   static_analysis_diagnostics: false
 history:
