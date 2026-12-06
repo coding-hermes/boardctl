@@ -900,3 +900,4 @@
 {"id":897,"timestamp":"2026-12-06 07:03:25","event_type":"task_completed","task_id":"SCHED-GAP-17011","actor":"foreman","tick_number":null,"detail":"{\"status\":\"complete\",\"evidence_run_id\":\"20883f23\"}"}
 {"id":898,"timestamp":"2026-12-06 08:24:49","event_type":"task_created","task_id":"BT-108","actor":"foreman","tick_number":null,"detail":"{\"id\":\"BT-108\",\"status\":\"pending\"}"}
 {"id":899,"timestamp":"2026-12-06 08:24:49","event_type":"task_created","task_id":"BT-109","actor":"foreman","tick_number":null,"detail":"{\"id\":\"BT-109\",\"status\":\"pending\"}"}
+{"id":900,"timestamp":"2026-12-06 08:43:38","event_type":"task_completed","task_id":"BT-109","actor":"foreman","tick_number":null,"detail":"{\"status\":\"complete\",\"evidence_run_id\":\"b4e3c712\"}"}
