@@ -174,7 +174,8 @@ func assertWarningShape(t *testing.T, got, stamp, head string, count int) {
 		"built from commit " + stamp[:shortLen],
 		fmt.Sprintf("%d %s behind HEAD", count, unit),
 		"HEAD (" + head[:shortLen] + ")",
-		"rebuild (make build) or reinstall",
+		"stage the released asset + SHA256SUMS into dist/ and run make install",
+		"make build refreshes only the repo copy",
 		SkipEnv + "=1",
 	} {
 		if !strings.Contains(got, want) {

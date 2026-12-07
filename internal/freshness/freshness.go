@@ -113,7 +113,7 @@ func Check(binaryCommit string, cwd string, stderr io.Writer) {
 		unit = "commit"
 	}
 	_, _ = fmt.Fprintf(stderr,
-		"boardctl: warning: this binary was built from commit %s (built %s), which is %d %s behind HEAD (%s) of the checkout at %s — rebuild (make build) or reinstall; silence with %s=1\n",
+		"boardctl: warning: this binary was built from commit %s (built %s), which is %d %s behind HEAD (%s) of the checkout at %s — repair the deployed copy: stage the released asset + SHA256SUMS into dist/ and run make install (make build refreshes only the repo copy); silence with %s=1\n",
 		short(binaryCommit), date, n, unit, short(head), root, SkipEnv)
 }
 
