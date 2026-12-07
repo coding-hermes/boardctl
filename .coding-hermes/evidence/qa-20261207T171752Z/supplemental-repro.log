@@ -1,0 +1,15 @@
+=== chaos probe ===
+environment gap: the UNDAMAGED board already fails validate (rc=1: ) — damage attribution impossible
+probe_rc=2
+=== exact clean fallback ===
+go: go.mod file not found in current directory or any parent directory; see 'go help modules'
+fallback_rc=1
+=== real binary clean board ===
+RESULT: OK (16 warning(s))
+=== UI GET vs POST ===
+GET / -> 200
+POST / -> 400
+bad multipart form: request Content-Type isn't multipart/form-data
+
+sh: 1: kill: No such process
+

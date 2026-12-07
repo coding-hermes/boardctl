@@ -1,0 +1,7 @@
+including -C board: /tmp/qa-ui-probe-board.j3haNt/board (A)
+swept 63 orphaned upload temp dir(s) left by dead serve processes
+boardctl serve listening on http://127.0.0.1:18791 (loopback only)
+open the uploader in a browser; POST a board folder or .zip to render
+
+shutting down (signal received)
+serve stopped cleanly; upload temp dirs removed

@@ -1,0 +1,6 @@
+GET / -> 200 text/html; charset=utf-8
+GET /api/board/boardctl -> 200 application/json
+GET /api/boards -> 200 application/json
+GET /api/events/boardctl -> 200 application/json
+GET /ui -> 200 text/html; charset=utf-8
+GET / -> 200 text/html; charset=utf-8 (documented POST / upload operation probed on its path as GET)
