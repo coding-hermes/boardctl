@@ -861,7 +861,7 @@ the alias key AND the canonical key (a partial repair left `why` beside
 `--normalize` refuses and names its remedy; `--drop-conflicting-alias`
 (BT-111, shipped v0.9.0) is the opt-in that resolves it. With `--normalize`
 it drops the legacy alias key while the canonical key keeps its value and
-position — the row ends up canon-shaped with no value loss.
+position — the canonical value survives; the conflicting alias value is discarded.
 
 ```bash
 $ tasks.jsonl has: {"id":"FEAT-3","title":"Dual-key row","status":"pending",
