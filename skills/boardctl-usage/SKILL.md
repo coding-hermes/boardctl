@@ -476,6 +476,11 @@ boardctl serve --addr 127.0.0.1:8787       # loopback-only report uploader
   worked the row (repeatable; the array is REPLACED wholesale, never merged).
   They are change flags for `update` and are refused in combination with
   `--normalize`.
+- `--normalize` (update, key drift): renames a known alias key to canon
+  (`why` -> `reasoning`). On a dual-key row (alias + canonical both present)
+  it refuses; the named remedy `--normalize --drop-conflicting-alias`
+  (BT-111, shipped v0.9.0) drops the legacy alias key while the canonical
+  key keeps its value and position.
 - `--title` (create and update, BT-060): free text, no vocabulary. On update
   an omitted `--title` leaves the row untouched; a title rewrite appends the
   `task_updated` event. If `validate` warns that a title's Pn token

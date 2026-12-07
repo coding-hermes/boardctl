@@ -855,6 +855,33 @@ Repair path: alias drift has a named fix — `boardctl update <id>
 overwrite a key the row already has. Non-alias drift (typos, dialect keys)
 needs a human decision; validate names the offending keys per row.
 
+That overwrite refusal becomes a DEAD END on a dual-key row — one carrying
+the alias key AND the canonical key (a partial repair left `why` beside
+`reasoning`). Renaming `why` would clobber the canonical value, so
+`--normalize` refuses and names its remedy; `--drop-conflicting-alias`
+(BT-111, shipped v0.9.0) is the opt-in that resolves it. With `--normalize`
+it drops the legacy alias key while the canonical key keeps its value and
+position — the row ends up canon-shaped with no value loss.
+
+```bash
+$ tasks.jsonl has: {"id":"FEAT-3","title":"Dual-key row","status":"pending",
+                    "priority":"P2","reasoning":"canonical value kept",
+                    "why":"stale alias value"}
+boardctl -C ~/myproject update FEAT-3 --normalize
+# boardctl: cannot normalize: key "reasoning" already present — refusing to
+#           rename "why" over it (decide which value survives by hand) —
+#           remedy: boardctl update FEAT-3 --normalize
+#           --drop-conflicting-alias (drops the legacy "why" key;
+#           "reasoning" keeps its value and position)
+boardctl -C ~/myproject update FEAT-3 --normalize --drop-conflicting-alias
+# normalized task FEAT-3: key-drop "why" -> "reasoning"
+```
+
+(Output captured verbatim from a v0.9.0 binary against a scratch board whose
+FEAT-3 row carried both `"why": "stale alias value"` and
+`"reasoning": "canonical value kept"` — after the remedy, the row keeps
+`"reasoning": "canonical value kept"` and no longer has `why`.)
+
 ```bash
 boardctl -C ~/myproject update FEAT-2 --normalize
 # normalized task FEAT-2: key "why" -> "reasoning"
