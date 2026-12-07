@@ -1,5 +1,33 @@
 # Changelog
 
+## v0.9.0 — 2026-12-07
+
+This release carries the user-facing changes that landed after v0.8.1, so
+the published asset now matches what the README documents as first-class.
+The cited short SHAs are the individual change commits.
+
+### Features
+
+- `update <id> --normalize --drop-conflicting-alias` (`6ae420b`, BT-111): a
+  row carrying BOTH a legacy alias key and its canonical key (e.g.
+  `acceptance` + `acceptance_criteria` with different values) made
+  `--normalize` a dead end — the refusal said "decide which value survives
+  by hand". The new policy flag resolves the clash: the legacy alias key is
+  dropped, the canonical key keeps its value and position, and `validate`
+  then reports the row canon-clean. The flag is meaningful only with
+  `--normalize` (alone it is a usage error), and the refusal message plus
+  the validate drift census now name the exact remedy command.
+  Plain-alias rows and all non-clash refusal paths are byte-identical to
+  before.
+
+### Fixes
+
+- freshness: the stale-binary warning now names a repair that actually
+  repairs the deployed copy (`742cfcc`, BT-112): "stage the released asset +
+  SHA256SUMS into dist/ and run make install (make build refreshes only the
+  repo copy)". The previous hint suggested `make build`, which refreshes
+  only the repository copy and never the installed binary.
+
 ## v0.8.1 — 2026-12-06
 
 This release carries the one user-facing fix that landed after v0.8.0, so
