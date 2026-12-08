@@ -11,7 +11,7 @@
     "verification": [
       "RELEASE-2026-12-07-02: status=complete, evidence commit e9bfbf1e (ancestor of origin/main) — no recovery action needed",
       "RELEASE-2026-12-07-03: product content (dfb866b + refinement ea4f1aa) both ancestors of origin/main; branch wt/RELEASE-2026-12-07-03 tip dfb866b fully merged (rev-list origin/main..branch = 0); row kept pending BY DESIGN by tick boardctl-foreman-2026-12-07-22-14-16 because completion re-grade 71419a59 returned overall FAIL/needs_review on three whole-repo findings each explicitly refuted in the row note; standing evidence = clean commit-bound PASS 0db5e7f5 graded at ea4f1aa + exact-head CI GREEN (runs 47937836559, 47937835098)",
-      "inherited manifest finished_at: set this tick after recovery verification (see recovery_note)"
+      "Correction: inherited manifest remains unfinished; RELEASE-2026-12-07-03 remains pending after failed completion judgment, and required recovery gates were not fully verified. Dispatching this wave before recovery was complete violated the recovery barrier."
     ]
   },
   "rows": [
