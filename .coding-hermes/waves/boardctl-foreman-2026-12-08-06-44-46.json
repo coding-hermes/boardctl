@@ -1,0 +1,45 @@
+{
+  "tick_id": "boardctl-foreman-2026-12-08-06-44-46",
+  "project": "boardctl",
+  "kind": "wave-dispatch",
+  "composed_at": "2026-12-08T06:44:46Z (scheduler tick admission)",
+  "wave_budget": 12,
+  "workers_dispatched": 2,
+  "recovery_first": {
+    "inherited_tick": "boardctl-foreman-2026-12-07-22-14-16",
+    "inherited_worker_count": 0,
+    "verification": [
+      "RELEASE-2026-12-07-02: status=complete, evidence commit e9bfbf1e (ancestor of origin/main) — no recovery action needed",
+      "RELEASE-2026-12-07-03: product content (dfb866b + refinement ea4f1aa) both ancestors of origin/main; branch wt/RELEASE-2026-12-07-03 tip dfb866b fully merged (rev-list origin/main..branch = 0); row kept pending BY DESIGN by tick boardctl-foreman-2026-12-07-22-14-16 because completion re-grade 71419a59 returned overall FAIL/needs_review on three whole-repo findings each explicitly refuted in the row note; standing evidence = clean commit-bound PASS 0db5e7f5 graded at ea4f1aa + exact-head CI GREEN (runs 47937836559, 47937835098)",
+      "inherited manifest finished_at: set this tick after recovery verification (see recovery_note)"
+    ]
+  },
+  "rows": [
+    {
+      "id": "QA-BOARDCTL-029",
+      "priority": "P2",
+      "surface": "cmd/boardctl event subcommand flag-order/detail-merge + regression test (cmd/boardctl + internal if needed)",
+      "worktree": "/home/kara/worktrees/boardctl-QA-BOARDCTL-029",
+      "branch": "wt/QA-BOARDCTL-029",
+      "base_sha": "f3cd40b",
+      "gitreins_task": "QA-BOARDCTL-029 (created+started 2026-12-08 pre-dispatch from control root)"
+    },
+    {
+      "id": "QA-BOARDCTL-028",
+      "priority": "P3",
+      "surface": ".qa/chaos-probes/corruption.sh BIN resolution + battery control failure path (no Go product code)",
+      "worktree": "/home/kara/worktrees/boardctl-QA-BOARDCTL-028",
+      "branch": "wt/QA-BOARDCTL-028",
+      "base_sha": "f3cd40b",
+      "gitreins_task": "QA-BOARDCTL-028 (created+started 2026-12-08 pre-dispatch from control root)"
+    }
+  ],
+  "independence": "disjoint file seams (cmd/boardctl Go event parsing vs .qa/ shell probe); no depends_on edges between the rows; both ready, undeferred",
+  "worker_seat": { "model": "glm-5.3-flash", "provider": "zai-glm", "authoritative": true },
+  "merge_plan": "serial: merge wt/QA-BOARDCTL-029 first (P2), re-run gates on merged tree, judge at graded tip, close row, push; then wt/QA-BOARDCTL-028, same chain",
+  "disclosures": [
+    "off-by-one pre-solve discover for the flag-reorder class returned problem_class not_found (2026-12-08); proceeding with repo-local debugging; will submit if non-trivial debug occurs",
+    "memory-fabric: unscoped (fail-closed) this tick; no fabric reads or writes",
+    "RELEASE-2026-12-07-03 reconciliation (commit-bound completion) is queued behind the wave: the wave workers hold the only judges in this checkout per the sequential-judge law"
+  ]
+}

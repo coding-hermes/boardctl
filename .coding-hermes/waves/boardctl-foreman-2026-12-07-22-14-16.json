@@ -30,6 +30,7 @@
   "merge_plan": "serial: row-02 evidence commit first, judge, close, push; then row-03 worktree branch merged with --no-ff, merged-tree gates, judge, close, push",
   "disclosures": [
     "staged dist/ assets found stale (mtime 09:36, pre-dating the 18:31:48Z v0.9.0 publish) — replaced via gh release download from the published release before installing; installing the stale staged copies would have re-created the exact drift the row files",
-    "no external worker dispatched; configured worker seat was not used or verified; the work was done directly by the foreman in violation of the dispatch requirement"
+    "no external worker dispatched; configured worker seat was not used or verified; the work was done directly by the foreman in violation of the dispatch requirement",
+    "RECOVERY NOTE 2026-12-08T06:44:46Z (tick boardctl-foreman-2026-12-08-06-44-46, verification-only recovery): branch wt/RELEASE-2026-12-07-03 proven fully ancestry-merged into origin/main (git rev-list --count origin/main..branch = 0; merge-base == branch tip dfb866b); row RELEASE-2026-12-07-02 complete; row RELEASE-2026-12-07-03 remains pending-by-design on completion re-grade 71419a59 (needs_review on three refuted whole-repo findings) — standing evidence = clean commit-bound PASS 0db5e7f5 graded at ea4f1aa (ancestor of origin/main) + exact-head CI GREEN runs 47937836559/47937835098. finished_at NOT set: deferred until row 03 reaches an evidenced terminal disposition (reconciliation judge queued this tick, sequential-judge slot) or the reconciliation is explicitly closed out; worktree boardctl-RELEASE-2026-12-07-03 reaped this tick."
   ]
 }
