@@ -1502,7 +1502,7 @@ func cmdUpdate(dir string, args []string) error {
 
 func cmdEvent(dir string, args []string) error {
 	fs := newFlagSet("event")
-	args = reorderArgs(args, valueFlags("C", "type", "task-id", "actor", "detail", "detail-text", "tick", "evidence-fingerprint", "evidence-artifact"))
+	args = reorderArgs(args, valueFlags("C", "type", "task-id", "actor", "detail", "detail-text", "tick", "evidence-run-id", "evidence-fingerprint", "evidence-artifact"))
 	etype := fs.String("type", "", "event_type (required; no default)")
 	taskID := fs.String("task-id", "", "task_id")
 	actor := fs.String("actor", "", "actor (default foreman)")
@@ -1597,7 +1597,17 @@ func cmdEvent(dir string, args []string) error {
 	} else if len(evidenceArtifacts) > 0 {
 		return fmt.Errorf("--evidence-artifact requires --evidence-fingerprint")
 	} else if *evidenceRunID != "" {
+		// QA-BOARDCTL-029: --detail-text and --evidence-run-id together used
+		// to silently drop the text body (the run-id payload overwrote
+		// spec.DetailText, which the board-layer detail switch never sees).
+		// Merge instead: the text rides beside the run id in one payload, in
+		// either flag order. DetailText is cleared because appendEventLocked
+		// gives spec.Detail precedence over spec.DetailText.
 		payload := map[string]string{"run_id": *evidenceRunID}
+		if *detailText != "" {
+			payload["text"] = *detailText
+			spec.DetailText = nil
+		}
 		enc, _ := json.Marshal(payload)
 		spec.Detail = enc
 	}
