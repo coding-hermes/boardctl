@@ -1,5 +1,29 @@
 # Changelog
 
+## v0.9.1 — 2026-12-08
+
+This release carries the user-facing fixes that landed after v0.9.0, so
+the published asset now matches what the README documents as first-class.
+The cited short SHAs are the individual change commits.
+
+### Fixes
+
+- `event`: `--evidence-run-id` and `--detail-text` now keep both bodies in
+  any flag order (`d02e2c7`, QA-BOARDCTL-029): passing `--evidence-run-id`
+  together with `--detail-text` silently dropped the text body, and the
+  reverse order misparsed `--detail-text` as a positional. The event
+  detail now carries both the run id and the text regardless of order,
+  pinned by a committed regression test covering both orders and the
+  `--flag=value` spellings. Known residual: `--detail @file` combined
+  with `--evidence-run-id` still drops the file body (tracked on
+  QA-BOARDCTL-029's recovery row).
+- qa-harness: the chaos-corruption probe resolves the boardctl binary by
+  build-or-fallback with absolute paths and a module-correct working
+  directory (`ae4f621`, QA-BOARDCTL-028), so a fresh battery grades a
+  real damage verdict naming both arms instead of the empty
+  module-not-found environment gap; the clean-control failure path now
+  surfaces the underlying command error text instead of an empty string.
+
 ## v0.9.0 — 2026-12-07
 
 This release carries the user-facing changes that landed after v0.8.1, so
