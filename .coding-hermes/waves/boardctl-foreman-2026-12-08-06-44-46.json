@@ -40,6 +40,8 @@
   "disclosures": [
     "off-by-one pre-solve discover for the flag-reorder class returned problem_class not_found (2026-12-08); proceeding with repo-local debugging; will submit if non-trivial debug occurs",
     "memory-fabric: unscoped (fail-closed) this tick; no fabric reads or writes",
-    "RELEASE-2026-12-07-03 reconciliation (commit-bound completion) is queued behind the wave: the wave workers hold the only judges in this checkout per the sequential-judge law"
-  ]
+    "RELEASE-2026-12-07-03 reconciliation (commit-bound completion) is queued behind the wave: the wave workers hold the only judges in this checkout per the sequential-judge law",
+    "RECOVERY CLOSE 2026-12-09T02:40Z (tick boardctl-foreman-2026-12-09-02-30-07, verification-only): both wave branches verified fully merged — git rev-list --count origin/main..branch = 0 for wt/QA-BOARDCTL-028 (tip ae4f621) and wt/QA-BOARDCTL-029 (tip d02e2c79); products are ancestors of origin/main. Gates re-run green on main @ 6f8e6cd (build/vet/test 17/17, 2026-12-09). Worktrees boardctl-QA-BOARDCTL-028/029 reaped (both verified clean before removal); merged branches deleted. Rows remain pending per verdict law: QA-BOARDCTL-029 completion regrade capped needs_review (3 runs 1838ca37/7163f0c4 FAIL + 929ec800 PASS-degraded via 429-limited tier2; all criteria bands PASS in every run; caps = judge-resolution artifacts); QA-BOARDCTL-028 judged FAIL needs_review on 2 runs (531c97eb, e59f08c5; all criteria bands PASS both runs; caps = judge artifacts incl. unresolvable .qa/run-harness-battery.sh and go.mod locations). Row closeout remains a board-plane obligation tracked on the board. The inherited manifest boardctl-foreman-2026-12-07-22-14-16 is closed finished_at=2026-12-09T02:40:23Z this tick."
+  ],
+  "finished_at": "2026-12-09T02:40:23Z"
 }

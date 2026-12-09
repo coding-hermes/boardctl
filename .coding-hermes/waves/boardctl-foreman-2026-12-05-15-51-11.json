@@ -22,5 +22,7 @@
       "log": "/home/kara/.hermes/cache/scratch/boardctl-foreman-2026-12-05-15-51-11/worker-BT-107.log"
     }
   ],
-  "created_at_utc": "2026-12-05T16:00:00Z"
+  "created_at_utc": "2026-12-05T16:00:00Z",
+  "finished_at": "2026-12-09T02:40:23Z",
+  "recovery_note": "RECOVERY CLOSE 2026-12-09T02:40Z (tick boardctl-foreman-2026-12-09-02-30-07, sweep): this manifest carried no finished_at although its single row BT-107 closed complete on 2026-12-05T17:35Z (worker_status=complete, commit_hash 4647149b, ancestor of origin/main; v0.8.0 cut superseded by v0.9.0/v0.9.1). Stamp only — no recovery action required."
 }
