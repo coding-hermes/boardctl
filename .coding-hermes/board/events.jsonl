@@ -958,3 +958,4 @@
 {"id":955,"timestamp":"2026-12-11 01:35:13","event_type":"task_completed","task_id":"QA-BOARDCTL-028","actor":"foreman","tick_number":null,"detail":"{\"status\":\"complete\",\"evidence_run_id\":\"8c285c07\"}"}
 {"id":956,"timestamp":"2026-12-11 01:37:42","event_type":"task_updated","task_id":"BT-113","actor":"foreman","tick_number":null,"detail":"{\"status\":\"in_progress\"}"}
 {"id":957,"timestamp":"2026-12-11 01:44:10","event_type":"task_completed","task_id":"BT-113","actor":"foreman","tick_number":null,"detail":"{\"status\":\"complete\",\"evidence_run_id\":\"9195af85\"}"}
+{"id":958,"timestamp":"2026-12-11 02:13:09","event_type":"task_completed","task_id":"RELEASE-2026-12-08-02","actor":"foreman","tick_number":null,"detail":"{\"status\":\"complete\",\"evidence_run_id\":\"ec0f069c\"}"}
