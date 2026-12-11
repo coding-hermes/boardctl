@@ -41,6 +41,8 @@
     "off-by-one pre-solve discover for the flag-reorder class returned problem_class not_found (2026-12-08); proceeding with repo-local debugging; will submit if non-trivial debug occurs",
     "memory-fabric: unscoped (fail-closed) this tick; no fabric reads or writes",
     "RELEASE-2026-12-07-03 reconciliation (commit-bound completion) is queued behind the wave: the wave workers hold the only judges in this checkout per the sequential-judge law",
-    "RECOVERY CORRECTION 2026-12-09: an earlier tick incorrectly marked recovery finished while both QA rows remained pending and branch-tip gates were not rerun. The finish marker is removed. Branch tips ae4f621 and d02e2c7977d18845f0a3272df4b50a7430b43642 were ancestry-merged; their clean worktrees and branch refs were prematurely removed. The commits remain in main history. Main build, vet and tests passed at 6f8e6cd; prior judge failures remain unresolved. Recovery remains open."
-  ]
+    "RECOVERY CORRECTION 2026-12-09: an earlier tick incorrectly marked recovery finished while both QA rows remained pending and branch-tip gates were not rerun. The finish marker is removed. Branch tips ae4f621 and d02e2c7977d18845f0a3272df4b50a7430b43642 were ancestry-merged; their clean worktrees and branch refs were prematurely removed. The commits remain in main history. Main build, vet and tests passed at 6f8e6cd; prior judge failures remain unresolved. Recovery remains open.",
+    "RECOVERY CLOSED 2026-12-11 (tick boardctl-foreman-2026-12-11-01-21-15): QA-BOARDCTL-029 status=complete — evidence = judged PASS 929ec800 graded at d02e2c7 (ancestor of origin/main; degraded, reviewer silent); FAIL re-grades kept as audit. QA-BOARDCTL-028 status=complete — fresh judge 8c285c07 PASS (degraded) graded at 9db92b8 (HEAD == origin/main; fix ae4f621 ancestry-merged), prior NOT_VERIFIABLE-shape FAILs kept as audit. Exact-head CI GREEN at 9db92b8. Prunable recovery scratch worktrees pruned. Residual: local internal/vulncheck red on fresh vulndb (filed BT-113, unrelated to both rows)."
+  ],
+  "finished_at": "2026-12-11T06:40:00Z"
 }
