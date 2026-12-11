@@ -2,7 +2,7 @@ module github.com/coding-hermes/boardctl
 
 go 1.26.10
 
-toolchain go1.26.11
+toolchain go1.26.12
 
 require (
 	github.com/getkin/kin-openapi v0.152.0
